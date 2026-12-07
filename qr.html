@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QR-коды квеста — печать</title>
+<style>
+  :root{ --ink:#12192e; --line:#c9ceda; }
+  *{box-sizing:border-box}
+  body{
+    margin:0;padding:24px 18px 60px;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+    background:#f3f4f8;color:var(--ink);
+  }
+  .head{max-width:920px;margin:0 auto 20px}
+  h1{font-size:22px;margin:0 0 8px}
+  p{margin:0 0 10px;line-height:1.5;font-size:14.5px}
+  .warn{
+    background:#fff3cd;border:1px solid #e7c76a;color:#6b4d00;
+    padding:12px 14px;border-radius:10px;font-size:14px;margin-bottom:16px;
+    display:none;
+  }
+  .warn.on{display:block}
+  .toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 6px}
+  button{
+    font:inherit;font-size:14.5px;padding:11px 18px;border-radius:10px;cursor:pointer;
+    border:1px solid #b9c0d2;background:#fff;color:var(--ink);
+  }
+  button.primary{background:#12192e;border-color:#12192e;color:#fff}
+  .grid{
+    max-width:920px;margin:18px auto 0;
+    display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px;
+  }
+  .qr-card{
+    background:#fff;border:1px solid var(--line);border-radius:12px;
+    padding:12px 10px 10px;text-align:center;
+    display:flex;flex-direction:column;align-items:center;gap:6px;
+    break-inside:avoid;
+  }
+  .num{
+    font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#7b8399;
+  }
+  .place{font-size:13.5px;font-weight:650;line-height:1.2;min-height:32px;display:flex;align-items:center}
+  .qrbox{width:100%;max-width:150px;line-height:0}
+  .qrbox svg{width:100%;height:auto;display:block}
+  .code{
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    font-size:16px;font-weight:700;letter-spacing:.18em;
+    padding:3px 8px;border-radius:6px;background:#f0f1f5;
+  }
+  .hint{font-size:10.5px;color:#8b93a8;line-height:1.3}
+
+  @media print{
+    @page{ size:A4; margin:12mm; }
+    body{background:#fff;padding:0}
+    .noprint{display:none !important}
+    .grid{
+      max-width:none;margin:0;gap:7mm;
+      grid-template-columns:repeat(3,1fr);
+    }
+    .qr-card{border:1px dashed #aaa;border-radius:8px;padding:8px 6px}
+    .qrbox{max-width:44mm}
+    .code{background:#f2f2f2}
+  }
+</style>
+</head>
+<body>
+
+<div class="head noprint">
+  <h1>QR-коды квеста</h1>
+  <p>Распечатай, разрежь и наклей: один код — на сейф, остальные — на девять мест в квартире.
+     Под каждым QR напечатан <b>код из 4 символов</b> — им можно воспользоваться, если камера не читает QR.</p>
+  <div class="warn" id="warn">
+    <b>Внимание:</b> страница открыта локально. QR-коды будут вести на этот локальный адрес
+    и на телефоне не откроются. Сначала выложи папку на хостинг (Netlify Drop / GitHub Pages)
+    и открой <code>qr.html</code> уже по адресу сайта.
+  </div>
+  <div class="toolbar">
+    <button class="primary" onclick="window.print()">🖨 Печать</button>
+    <button onclick="location.reload()">Обновить</button>
+  </div>
+  <p style="font-size:13px;color:#6b7385">
+    Совет: перед тем как клеить, проверь один QR камерой телефона — должна открыться игра.
+  </p>
+</div>
+
+<div class="grid" id="grid"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script>
+  if (typeof qrcode === 'undefined') {
+    document.write('<script src="https://unpkg.com/qrcode-generator@1.4.4/qrcode.js"><\/script>');
+  }
+</script>
+<script src="quest-data.js"></script>
+<script>
+(function () {
+  'use strict';
+  var Q = window.QUEST;
+  var grid = document.getElementById('grid');
+
+  var host = location.hostname;
+  if (host === 'localhost' || host === '127.0.0.1' || host === '' || location.protocol === 'file:') {
+    document.getElementById('warn').classList.add('on');
+  }
+
+  var cleanDir = location.origin + location.pathname.replace(/[^/]*$/, '');
+  var base = cleanDir + 'index.html';
+
+  if (typeof qrcode === 'undefined') {
+    grid.innerHTML = '<p style="grid-column:1/-1;color:#a33">' +
+      'Не загрузилась библиотека QR-кодов. Проверь интернет и обнови страницу.</p>';
+    return;
+  }
+
+  function qrSvg(text) {
+    var qr = qrcode(0, 'M');
+    qr.addData(text);
+    qr.make();
+    return qr.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
+  }
+
+  function card(num, place, token, isStart) {
+    var el = document.createElement('div');
+    el.className = 'qr-card';
+    el.innerHTML =
+      '<div class="num">' + num + '</div>' +
+      '<div class="place">' + place + '</div>' +
+      '<div class="qrbox">' + qrSvg(base + '?s=' + encodeURIComponent(token)) + '</div>' +
+      '<div class="code">' + token + '</div>' +
+      '<div class="hint">' + (isStart ? 'стартовая наклейка' : 'если QR не читается — введи код') + '</div>';
+    return el;
+  }
+
+  grid.appendChild(card('★ старт', 'Сейф', Q.startToken, true));
+  Q.stations.forEach(function (st, i) {
+    grid.appendChild(card('станция ' + (i + 1), st.place, st.token, false));
+  });
+})();
+</script>
+</body>
+</html>

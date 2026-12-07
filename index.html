@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070b19">
+<title>Новогодний квест</title>
+<style>
+  :root{
+    --text:#eef2ff;
+    --muted:#98a5c9;
+    --gold:#f5cb73;
+    --gold2:#e0a53c;
+    --line:rgba(255,255,255,.10);
+    --card:rgba(255,255,255,.055);
+    --ok:#63d99a;
+    --bad:#ff8a8a;
+    --r:22px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    margin:0;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    color:var(--text);
+    background:
+      radial-gradient(1100px 700px at 85% -10%, #1e2b60 0%, transparent 60%),
+      radial-gradient(900px 650px at -10% 105%, #2a1745 0%, transparent 55%),
+      linear-gradient(180deg,#070b19 0%,#0a1029 55%,#070b19 100%);
+    background-attachment:fixed;
+    min-height:100vh;
+    min-height:100dvh;
+    overflow-x:hidden;
+  }
+  body.lock{overflow:hidden}
+  #snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;opacity:.75}
+
+  .wrap{
+    position:relative;z-index:1;
+    width:100%;max-width:560px;margin:0 auto;
+    padding:28px 20px calc(36px + env(safe-area-inset-bottom));
+    display:flex;flex-direction:column;gap:16px;
+    min-height:100vh;min-height:100dvh;
+  }
+  .hero{text-align:center;padding:8px 0 4px}
+  .hero .year{font-size:44px;line-height:1}
+  h1{font-size:clamp(26px,7.4vw,34px);line-height:1.1;margin:10px 0 10px;letter-spacing:-.02em}
+  h2{font-size:clamp(22px,6vw,28px);margin:8px 0}
+  p{margin:0 0 12px;line-height:1.5}
+  p:last-child{margin-bottom:0}
+  .lead{color:var(--muted);font-size:16px;line-height:1.5}
+  .tiny{font-size:13px;color:var(--muted);text-align:center;line-height:1.4}
+  .muted{color:var(--muted)}
+  .center{text-align:center}
+
+  .card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:var(--r);
+    padding:20px;
+    backdrop-filter:blur(14px);
+    -webkit-backdrop-filter:blur(14px);
+  }
+  .kicker{
+    font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;
+    color:var(--gold);margin-bottom:10px;font-weight:700;
+  }
+  .riddle{font-size:18px;line-height:1.55;white-space:pre-line}
+
+  .btn{
+    display:flex;align-items:center;justify-content:center;gap:8px;
+    width:100%;min-height:56px;padding:14px 18px;
+    border-radius:18px;border:1px solid transparent;
+    font-size:17px;font-weight:650;font-family:inherit;
+    cursor:pointer;transition:transform .12s ease,filter .12s ease;
+    text-decoration:none;
+  }
+  .btn:active{transform:scale(.985)}
+  .btn.primary{
+    background:linear-gradient(180deg,var(--gold) 0%,var(--gold2) 100%);
+    color:#2a1d05;
+    box-shadow:0 10px 26px -12px rgba(245,203,115,.75);
+  }
+  .btn.ghost{
+    background:rgba(255,255,255,.05);
+    border-color:var(--line);
+    color:var(--text);
+    min-height:48px;font-size:15.5px;font-weight:550;
+  }
+  .linkbtn{
+    background:none;border:0;color:var(--muted);
+    font:inherit;font-size:13px;padding:10px;cursor:pointer;
+    text-decoration:underline;text-underline-offset:3px;opacity:.7;
+  }
+
+  .players{display:flex;flex-direction:column;gap:12px}
+  .player{
+    display:flex;align-items:center;gap:14px;width:100%;
+    padding:16px 18px;border-radius:18px;
+    background:var(--card);border:1px solid var(--line);
+    color:var(--text);font-family:inherit;font-size:17px;
+    text-align:left;cursor:pointer;transition:transform .12s ease,border-color .2s;
+  }
+  .player:active{transform:scale(.985);border-color:var(--gold)}
+  .pemoji{font-size:30px;line-height:1}
+  .pmeta{display:flex;flex-direction:column;gap:2px;flex:1}
+  .pmeta b{font-weight:650}
+  .pmeta small{color:var(--muted);font-size:13px}
+  .pgo{color:var(--muted);font-size:22px}
+
+  .bar{height:5px;border-radius:99px;background:rgba(255,255,255,.09);overflow:hidden;margin-bottom:9px}
+  .bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--gold2),var(--gold));transition:width .45s ease}
+  .meta{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted);letter-spacing:.02em}
+
+  .hintbar{
+    font-size:14px;color:var(--muted);text-align:center;
+    padding:0 6px;line-height:1.45;
+  }
+
+  .field{
+    width:100%;min-height:56px;padding:14px 18px;
+    border-radius:16px;border:1px solid var(--line);
+    background:rgba(255,255,255,.06);color:var(--text);
+    font-family:inherit;font-size:20px;text-align:center;
+    outline:none;transition:border-color .2s;
+  }
+  .field:focus{border-color:var(--gold)}
+  .field::placeholder{color:rgba(152,165,201,.55);font-size:16px}
+  .field.shake{animation:shake .35s}
+  @keyframes shake{
+    0%,100%{transform:translateX(0)}
+    25%{transform:translateX(-7px)}
+    75%{transform:translateX(7px)}
+  }
+
+  .chips{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin:14px 0 4px}
+  .chips span{
+    display:inline-flex;align-items:center;justify-content:center;
+    min-width:36px;height:40px;padding:0 8px;
+    border-radius:11px;background:rgba(255,255,255,.07);
+    border:1px solid var(--line);
+    font-size:19px;font-weight:650;letter-spacing:.02em;
+  }
+  .chips.big span{min-width:42px;height:46px;font-size:23px;color:var(--gold)}
+  .chips span.new{border-color:var(--gold);color:var(--gold);background:rgba(245,203,115,.1)}
+
+  .letterwrap{display:flex;flex-direction:column;align-items:center;gap:6px;padding:6px 0 14px}
+  .badge{
+    width:132px;height:132px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    font-size:74px;font-weight:800;color:#2a1d05;
+    background:radial-gradient(circle at 32% 26%,#fff0c9,#f5cb73 45%,#d99a2f 100%);
+    box-shadow:0 0 0 10px rgba(245,203,115,.08),0 22px 60px -18px rgba(245,203,115,.85);
+    animation:pop .5s cubic-bezier(.2,1.5,.5,1);
+  }
+  @keyframes pop{0%{transform:scale(.4);opacity:0}100%{transform:scale(1);opacity:1}}
+  .flavor{color:var(--muted);font-size:15px}
+
+  .digitwrap{display:flex;justify-content:center;padding:14px 0 6px}
+  .digit{
+    font-size:120px;line-height:1;font-weight:800;
+    background:linear-gradient(180deg,#fff2cd,var(--gold) 55%,var(--gold2));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 12px 30px rgba(245,203,115,.35));
+    animation:pop .5s cubic-bezier(.2,1.5,.5,1);
+  }
+
+  .slots{display:flex;gap:10px;justify-content:center;margin-top:18px}
+  .slot{display:flex;flex-direction:column;align-items:center;gap:8px;flex:1}
+  .slot span{font-size:12px;color:var(--muted);text-align:center;line-height:1.25}
+  .pin{
+    width:100%;height:74px;border-radius:16px;
+    border:1px solid var(--line);background:rgba(255,255,255,.07);
+    color:var(--gold);font-family:inherit;font-size:34px;font-weight:700;
+    text-align:center;outline:none;
+  }
+  .pin:focus{border-color:var(--gold)}
+
+  .win{text-align:center;padding:20px 0}
+  .bigemoji{font-size:70px;line-height:1;animation:pop .6s cubic-bezier(.2,1.5,.5,1)}
+  .win h2{
+    margin:14px 0 10px;
+    background:linear-gradient(180deg,#fff2cd,var(--gold) 60%,var(--gold2));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+
+  ul.rules{margin:14px 0 0;padding-left:20px;line-height:1.7;font-size:15.5px;color:#cfd8f2}
+  ul.rules li{margin-bottom:4px}
+  ul.rules b{color:var(--gold);font-weight:650}
+
+  /* overlay */
+  #overlay{
+    position:fixed;inset:0;z-index:50;display:none;
+    background:rgba(4,7,16,.86);
+    backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+    align-items:flex-end;justify-content:center;
+    padding:16px;padding-bottom:calc(16px + env(safe-area-inset-bottom));
+  }
+  #overlay.on{display:flex}
+  .sheet{
+    width:100%;max-width:520px;
+    background:#0d1430;border:1px solid var(--line);
+    border-radius:26px;padding:20px;
+    display:flex;flex-direction:column;gap:12px;
+    animation:up .25s ease;
+  }
+  @keyframes up{from{transform:translateY(24px);opacity:0}to{transform:translateY(0);opacity:1}}
+  .sheet h3{margin:0;font-size:19px}
+  .row{display:flex;gap:10px}
+  .row .btn{flex:1}
+  .vwrap{position:relative}
+  .scan video{
+    width:100%;aspect-ratio:3/4;max-height:56vh;
+    object-fit:cover;border-radius:18px;background:#000;display:block;
+  }
+  .reticle{
+    position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+    width:220px;height:220px;border-radius:24px;
+    border:2px solid rgba(245,203,115,.9);
+    box-shadow:0 0 0 1px rgba(245,203,115,.25), 0 0 40px rgba(245,203,115,.15) inset;
+    pointer-events:none;
+  }
+  .reticle:after{
+    content:'';position:absolute;left:6%;right:6%;height:2px;border-radius:2px;
+    background:linear-gradient(90deg,transparent,rgba(245,203,115,.95),transparent);
+    animation:scanline 2.2s ease-in-out infinite;
+  }
+  @keyframes scanline{
+    0%,100%{top:8%}
+    50%{top:92%}
+  }
+  .scanmsg{text-align:center;font-size:14px;color:var(--muted);line-height:1.4;min-height:20px}
+
+  #toast{
+    position:fixed;left:50%;bottom:calc(26px + env(safe-area-inset-bottom));
+    transform:translate(-50%,20px);
+    max-width:min(92vw,460px);
+    background:#18204a;color:var(--text);
+    border:1px solid var(--line);border-radius:16px;
+    padding:13px 18px;font-size:14.5px;line-height:1.4;text-align:center;
+    box-shadow:0 18px 40px -20px #000;
+    opacity:0;pointer-events:none;transition:opacity .22s,transform .22s;
+    z-index:80;
+  }
+  #toast.on{opacity:1;transform:translate(-50%,0)}
+
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none!important;transition:none!important}
+  }
+</style>
+</head>
+<body>
+<canvas id="snow"></canvas>
+<main id="app"></main>
+<div id="overlay"></div>
+<div id="toast"></div>
+
+<script src="quest-data.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  var Q = window.QUEST;
+  var N = Q.stations.length;
+  var LS_KEY = 'nyquest.v1';
+
+  var $app = document.getElementById('app');
+
+  var state = loadState();
+  var scanStream = null;
+  var scanTimer = null;
+  var toastTimer = null;
+
+  /* ---------------------------------------------------------------- utils */
+
+  function loadState() {
+    try {
+      var raw = localStorage.getItem(LS_KEY);
+      if (!raw) return null;
+      var s = JSON.parse(raw);
+      if (!s || !s.player || !Q.players[s.player]) return null;
+      if (typeof s.stage !== 'number') s.stage = 0;
+      if (!Array.isArray(s.letters)) s.letters = [];
+      return s;
+    } catch (e) { return null; }
+  }
+
+  function save() {
+    try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (e) {}
+  }
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  // Приводим ответ к сравнимому виду: верхний регистр, ё→е, без пробелов и знаков
+  function norm(s) {
+    return String(s == null ? '' : s)
+      .toUpperCase()
+      .replace(/Ё/g, 'Е')
+      .replace(/[^А-ЯA-Z0-9]/g, '');
+  }
+
+  function toast(msg) {
+    var t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove('on'); }, 3400);
+  }
+
+  function buzz(ms) {
+    try { if (navigator.vibrate) navigator.vibrate(ms || 25); } catch (e) {}
+  }
+
+  function shell(html) {
+    return '<div class="wrap">' + html + '</div>';
+  }
+
+  /* --------------------------------------------------------------- routing */
+
+  function route() {
+    closeOverlay();
+    window.scrollTo(0, 0);
+
+    if (!state) return renderPlayer();
+    if (!state.introSeen) return renderIntro();
+    if (state.safeOpen) return renderWin();
+    if (state.stage < N) return renderStation();
+    if (!state.wordSolved) return renderWord();
+    if (!state.atSafe) return renderDigit();
+    return renderSafe();
+  }
+
+  /* ---------------------------------------------------------- экран игрока */
+
+  function renderPlayer() {
+    var cards = Object.keys(Q.players).map(function (id) {
+      var p = Q.players[id];
+      return '<button class="player" data-action="pick" data-player="' + id + '">' +
+        '<span class="pemoji">' + esc(p.emoji || '🙂') + '</span>' +
+        '<span class="pmeta"><b>' + esc(p.name) + '</b>' +
+        (p.role ? '<small>' + esc(p.role) + '</small>' : '') + '</span>' +
+        '<span class="pgo">›</span></button>';
+    }).join('');
+
+    $app.innerHTML = shell(
+      '<header class="hero">' +
+        '<div class="year">🎄</div>' +
+        '<h1>' + esc(Q.title) + '</h1>' +
+        '<p class="lead">Сейф закрыт на три цифры. Ключ к нему — три слова: по одному на каждого игрока.</p>' +
+      '</header>' +
+      '<div class="players">' + cards + '</div>' +
+      '<p class="tiny">Выбери своё имя. Каждый играет со своего телефона.</p>' +
+      '<button class="linkbtn" data-action="reset">Сбросить игру</button>'
+    );
+  }
+
+  function pickPlayer(id) {
+    if (!Q.players[id]) return;
+    state = {
+      player: id,
+      introSeen: false,
+      stage: 0,
+      phase: 'riddle',
+      letters: [],
+      wordSolved: false,
+      atSafe: false,
+      safeOpen: false
+    };
+    save();
+    route();
+  }
+
+  /* ----------------------------------------------------------- экран входа */
+
+  function renderIntro() {
+    var p = Q.players[state.player];
+    $app.innerHTML = shell(
+      '<div class="card">' +
+        '<div class="kicker">Привет, ' + esc(p.name) + '!</div>' +
+        '<p>Перед тобой сейф. Внутри — подарок, но он заперт на три цифры.</p>' +
+        '<p>Дед Мороз спрятал подсказки по всей квартире. На каждом месте — наклейка с QR-кодом.</p>' +
+        '<ul class="rules">' +
+          '<li><b>9 станций</b> — девять букв.</li>' +
+          '<li>Из букв сложи слово — получишь <b>свою цифру</b>.</li>' +
+          '<li>Втроём соберите три цифры и откройте сейф.</li>' +
+        '</ul>' +
+      '</div>' +
+      '<button class="btn primary" data-action="start">Поехали 🚀</button>'
+    );
+  }
+
+  /* --------------------------------------------------------- экран станции */
+
+  function renderStation() {
+    var st = Q.stations[state.stage];
+    var n = state.stage + 1;
+    var phase = state.phase || 'riddle';
+    var pct = Math.round((state.stage / N) * 100);
+
+    var head =
+      '<div>' +
+        '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
+        '<div class="meta"><span>Станция ' + n + ' из ' + N + '</span>' +
+        '<span>букв собрано: ' + state.letters.length + '</span></div>' +
+      '</div>';
+
+    if (phase === 'puzzle' && st.task) {
+      $app.innerHTML = shell(
+        head +
+        '<div class="card">' +
+          '<div class="kicker">Задание</div>' +
+          '<p class="riddle">' + esc(st.task.q) + '</p>' +
+        '</div>' +
+        '<input class="field" id="ans" data-enter="checkTask" autocomplete="off" ' +
+          'autocapitalize="characters" spellcheck="false" placeholder="Твой ответ">' +
+        '<button class="btn primary" data-action="checkTask">Проверить</button>' +
+        '<button class="btn ghost" data-action="taskHint">Подсказка</button>'
+      );
+      focusAns();
+      return;
+    }
+
+    if (phase === 'reward') {
+      var letter = state.letters[state.letters.length - 1] || '';
+      var chips = state.letters.map(function (l, i) {
+        return '<span' + (i === state.letters.length - 1 ? ' class="new"' : '') + '>' + esc(l) + '</span>';
+      }).join('');
+      $app.innerHTML = shell(
+        head +
+        '<div class="letterwrap"><div class="badge">' + esc(letter) + '</div></div>' +
+        '<p class="center">Буква ' + n + ' из ' + N + '</p>' +
+        (st.flavor ? '<p class="center flavor">' + esc(st.flavor) + '</p>' : '') +
+        '<div class="chips">' + chips + '</div>' +
+        '<button class="btn primary" data-action="next">Дальше →</button>'
+      );
+      return;
+    }
+
+    $app.innerHTML = shell(
+      head +
+      '<div class="card">' +
+        '<div class="kicker">Загадка ' + n + '</div>' +
+        '<p class="riddle">' + esc(st.riddle) + '</p>' +
+      '</div>' +
+      '<p class="hintbar">Найди это место. Там — наклейка с QR-кодом.</p>' +
+      '<button class="btn primary" data-action="scan">📷 Сканировать QR-код</button>' +
+      '<button class="btn ghost" data-action="manual">Ввести код вручную</button>'
+    );
+  }
+
+  function focusAns() {
+    var el = document.getElementById('ans');
+    if (!el) return;
+    setTimeout(function () {
+      try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); }
+    }, 120);
+  }
+
+  function checkTask() {
+    var st = Q.stations[state.stage];
+    var el = document.getElementById('ans');
+    if (!st.task || !el) return;
+    var v = el.value;
+    var ok = st.task.a.some(function (a) { return norm(a) === norm(v); });
+    if (ok) {
+      award();
+      save();
+      route();
+    } else {
+      toast('Не то. Попробуй ещё раз.');
+      el.classList.remove('shake');
+      void el.offsetWidth;
+      el.classList.add('shake');
+      el.select();
+    }
+  }
+
+  function award() {
+    var p = Q.players[state.player];
+    var letter = p.letters[state.stage];
+    state.letters.push(letter);
+    state.phase = 'reward';
+    buzz(40);
+  }
+
+  function nextStation() {
+    state.stage += 1;
+    state.phase = 'riddle';
+    save();
+    route();
+  }
+
+  /* ------------------------------------------------------------ экран слова */
+
+  function renderWord() {
+    var p = Q.players[state.player];
+    var chips = state.letters.map(function (l) { return '<span>' + esc(l) + '</span>'; }).join('');
+    $app.innerHTML = shell(
+      '<div class="card">' +
+        '<div class="kicker">Все буквы собраны</div>' +
+        '<p>Девять букв — твои. Составь из них слово, и игра отдаст тебе цифру.</p>' +
+        '<div class="chips big">' + chips + '</div>' +
+      '</div>' +
+      '<input class="field" id="ans" data-enter="checkWord" autocomplete="off" ' +
+        'autocapitalize="characters" spellcheck="false" placeholder="Слово целиком">' +
+      '<button class="btn primary" data-action="checkWord">Проверить</button>' +
+      '<button class="btn ghost" data-action="wordHint">Подсказка</button>'
+    );
+    focusAns();
+  }
+
+  function checkWord() {
+    var p = Q.players[state.player];
+    var el = document.getElementById('ans');
+    if (!el) return;
+    if (norm(el.value) === norm(p.word)) {
+      state.wordSolved = true;
+      save();
+      buzz(60);
+      route();
+    } else {
+      toast('Пока не то. Переставь буквы и попробуй снова.');
+      el.classList.remove('shake');
+      void el.offsetWidth;
+      el.classList.add('shake');
+      el.select();
+    }
+  }
+
+  /* ------------------------------------------------------------ экран цифры */
+
+  function renderDigit() {
+    var p = Q.players[state.player];
+    $app.innerHTML = shell(
+      '<p class="center kicker" style="margin-bottom:0">Твоя цифра</p>' +
+      '<div class="digitwrap"><div class="digit">' + esc(p.digit) + '</div></div>' +
+      '<p class="center">Запомни её. Запиши, если боишься забыть.</p>' +
+      '<p class="center muted" style="font-size:15px">Теперь вернись к сейфу. ' +
+        'Когда все трое будут рядом — введите цифры.</p>' +
+      '<button class="btn primary" data-action="atSafe">Я у сейфа →</button>'
+    );
+  }
+
+  /* ------------------------------------------------------------- экран сейфа */
+
+  function renderSafe() {
+    var slots = Q.safeOrder.map(function (id, i) {
+      var p = Q.players[id];
+      return '<label class="slot"><span>' + esc(p.name) + '</span>' +
+        '<input class="pin" data-i="' + i + '" data-enter="openSafe" ' +
+        'inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off"></label>';
+    }).join('');
+
+    $app.innerHTML = shell(
+      '<div class="card">' +
+        '<div class="kicker">Сейф</div>' +
+        '<p>Три цифры — по одной от каждого игрока. Вводите в этом порядке:</p>' +
+        '<div class="slots">' + slots + '</div>' +
+      '</div>' +
+      '<button class="btn primary" data-action="openSafe">Открыть сейф 🔓</button>' +
+      '<p class="tiny">Если цифра не подходит — проверьте, кто чью получил.</p>'
+    );
+    var first = document.querySelector('.pin');
+    if (first) setTimeout(function () { try { first.focus({ preventScroll: true }); } catch (e) {} }, 150);
+  }
+
+  function openSafe() {
+    var pins = [].slice.call(document.querySelectorAll('.pin'));
+    var typed = pins.map(function (i) { return i.value.trim(); }).join('');
+    var want = Q.safeOrder.map(function (id) { return String(Q.players[id].digit); }).join('');
+    if (typed.length < pins.length) { toast('Введите все три цифры'); return; }
+    if (typed === want) {
+      state.safeOpen = true;
+      save();
+      buzz([30, 60, 30]);
+      route();
+    } else {
+      toast('Сейф не поддался. Проверьте цифры.');
+      pins.forEach(function (p) { p.value = ''; });
+      var f = document.querySelector('.pin');
+      if (f) f.focus();
+    }
+  }
+
+  function renderWin() {
+    $app.innerHTML = shell(
+      '<div class="win">' +
+        '<div class="bigemoji">🎉</div>' +
+        '<h2>Сейф открыт!</h2>' +
+        '<p class="lead">Три слова, три цифры — и подарок ваш.</p>' +
+        '<p>С Новым годом! 🎄</p>' +
+      '</div>'
+    );
+    confetti();
+  }
+
+  /* ------------------------------------------------------------- QR-сканер */
+
+  function openScanner() {
+    var o = document.getElementById('overlay');
+    o.innerHTML =
+      '<div class="sheet scan">' +
+        '<div class="vwrap">' +
+          '<video id="cam" playsinline muted autoplay></video>' +
+          '<div class="reticle"></div>' +
+        '</div>' +
+        '<div class="scanmsg" id="scanmsg">Наведи камеру на QR-код</div>' +
+        '<div class="row">' +
+          '<button class="btn ghost" data-action="closeScan">Закрыть</button>' +
+          '<button class="btn ghost" data-action="manual">Код вручную</button>' +
+        '</div>' +
+      '</div>';
+    o.classList.add('on');
+    document.body.classList.add('lock');
+    startCamera();
+  }
+
+  function setScanMsg(text) {
+    var el = document.getElementById('scanmsg');
+    if (el) el.textContent = text;
+  }
+
+  async function startCamera() {
+    var v = document.getElementById('cam');
+    if (!v) return;
+
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      setScanMsg('Камера недоступна. Введи код под наклейкой вручную.');
+      return;
+    }
+    try {
+      scanStream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { ideal: 'environment' } },
+        audio: false
+      });
+      // пока ждали разрешение, окно могли закрыть — не оставляем камеру включённой
+      if (document.getElementById('cam') !== v) {
+        try { scanStream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+        scanStream = null;
+        return;
+      }
+      v.srcObject = scanStream;
+      try { await v.play(); } catch (e) {}
+    } catch (err) {
+      setScanMsg('Нет доступа к камере. Разреши его в настройках или введи код вручную.');
+      return;
+    }
+
+    if (document.getElementById('cam') !== v) return;
+
+    if (!('BarcodeDetector' in window)) {
+      setScanMsg('Этот браузер не умеет читать QR. Введи код вручную.');
+      return;
+    }
+
+    var detector;
+    try {
+      detector = new window.BarcodeDetector({ formats: ['qr_code'] });
+    } catch (e) {
+      setScanMsg('QR-сканер не запустился. Введи код вручную.');
+      return;
+    }
+
+    scanTimer = setInterval(async function () {
+      if (!v || v.readyState < 2) return;
+      try {
+        var codes = await detector.detect(v);
+        if (codes && codes.length && codes[0].rawValue) {
+          var raw = codes[0].rawValue;
+          closeOverlay();
+          handleToken(raw);
+        }
+      } catch (e) {}
+    }, 300);
+  }
+
+  function stopCamera() {
+    if (scanTimer) { clearInterval(scanTimer); scanTimer = null; }
+    if (scanStream) {
+      try { scanStream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+      scanStream = null;
+    }
+  }
+
+  function closeOverlay() {
+    stopCamera();
+    var o = document.getElementById('overlay');
+    if (o) { o.classList.remove('on'); o.innerHTML = ''; }
+    document.body.classList.remove('lock');
+  }
+
+  function openManual() {
+    stopCamera();
+    var o = document.getElementById('overlay');
+    o.innerHTML =
+      '<div class="sheet">' +
+        '<h3>Код с наклейки</h3>' +
+        '<p class="muted" style="font-size:14.5px;margin:0">Четыре символа, напечатанные под QR-кодом.</p>' +
+        '<input class="field" id="manualcode" data-enter="submitManual" ' +
+          'autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Например, F3A7">' +
+        '<div class="row">' +
+          '<button class="btn ghost" data-action="closeScan">Отмена</button>' +
+          '<button class="btn primary" data-action="submitManual">ОК</button>' +
+        '</div>' +
+      '</div>';
+    o.classList.add('on');
+    document.body.classList.add('lock');
+    setTimeout(function () {
+      var el = document.getElementById('manualcode');
+      if (el) { try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); } }
+    }, 120);
+  }
+
+  /* --------------------------------------------------------- приём токена */
+
+  function parseToken(raw) {
+    var s = String(raw == null ? '' : raw).trim();
+    if (!s) return '';
+    try {
+      var u = new URL(s);
+      var p = u.searchParams.get('s');
+      if (p) return p.trim();
+    } catch (e) {}
+    var m = s.match(/[?&]s=([^&\s]+)/);
+    if (m) { try { return decodeURIComponent(m[1]); } catch (e) { return m[1]; } }
+    return s;
+  }
+
+  function findStation(code) {
+    var up = String(code).toUpperCase();
+    for (var i = 0; i < Q.stations.length; i++) {
+      if (String(Q.stations[i].token).toUpperCase() === up) return i;
+    }
+    return -1;
+  }
+
+  function handleToken(raw) {
+    var code = parseToken(raw);
+    if (!code) { toast('Код не распознан'); return; }
+
+    // Стартовая наклейка на сейфе
+    if (code.toUpperCase() === String(Q.startToken).toUpperCase()) {
+      toast(state
+        ? 'Это старт. Ты уже в игре — ищи следующую подсказку!'
+        : 'С возвращением! Выбери своё имя — и в путь.');
+      return;
+    }
+
+    if (!state) {
+      toast('Сначала выбери своё имя на экране');
+      return;
+    }
+
+    var i = findStation(code);
+    if (i < 0) { toast('Такой подсказки в игре нет 🤔'); return; }
+    if (i < state.stage) { toast('Эта станция уже пройдена'); return; }
+    if (i > state.stage) { toast('Ещё рано — сначала найди текущее место'); return; }
+
+    var phase = state.phase || 'riddle';
+    if (phase === 'reward') { toast('Буква уже получена — нажми «Дальше»'); return; }
+    if (phase === 'puzzle') { toast('Сначала разгадай задание на экране'); return; }
+
+    var st = Q.stations[state.stage];
+    if (st.task) {
+      state.phase = 'puzzle';
+      save();
+      buzz(20);
+      route();
+    } else {
+      award();
+      save();
+      route();
+    }
+  }
+
+  /* ---------------------------------------------------------------- сброс */
+
+  function resetGame() {
+    if (!window.confirm('Сбросить всю игру? Буквы и прогресс пропадут.')) return;
+    try { localStorage.removeItem(LS_KEY); } catch (e) {}
+    state = null;
+    var url = location.pathname;
+    location.replace(url);
+  }
+
+  /* ------------------------------------------------------------- конфетти */
+
+  function confetti() {
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var c = document.createElement('canvas');
+    c.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:90';
+    document.body.appendChild(c);
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    c.width = innerWidth * dpr;
+    c.height = innerHeight * dpr;
+    var ctx = c.getContext('2d');
+    ctx.scale(dpr, dpr);
+    var colors = ['#f5cb73', '#e0a53c', '#ffffff', '#8fb4ff', '#63d99a', '#ff9fb0'];
+    var parts = [];
+    for (var i = 0; i < 90; i++) {
+      parts.push({
+        x: innerWidth / 2 + (Math.random() - 0.5) * 120,
+        y: innerHeight * 0.42,
+        vx: (Math.random() - 0.5) * 11,
+        vy: -Math.random() * 11 - 3,
+        s: 4 + Math.random() * 6,
+        r: Math.random() * Math.PI,
+        vr: (Math.random() - 0.5) * 0.3,
+        col: colors[(Math.random() * colors.length) | 0]
+      });
+    }
+    var t0 = performance.now();
+    (function frame(t) {
+      var dt = Math.min((t - t0) / 16.67, 3);
+      t0 = t;
+      ctx.clearRect(0, 0, innerWidth, innerHeight);
+      var alive = 0;
+      for (var i = 0; i < parts.length; i++) {
+        var p = parts[i];
+        p.vx *= 0.995; p.vy += 0.34 * dt;
+        p.x += p.vx * dt; p.y += p.vy * dt; p.r += p.vr * dt;
+        if (p.y < innerHeight + 40) alive++;
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.r);
+        ctx.fillStyle = p.col;
+        ctx.globalAlpha = Math.max(0, 1 - (p.y / innerHeight) * 0.25);
+        ctx.fillRect(-p.s / 2, -p.s / 2, p.s, p.s * 0.62);
+        ctx.restore();
+      }
+      if (alive > 0) requestAnimationFrame(frame);
+      else c.remove();
+    })(t0);
+  }
+
+  /* ----------------------------------------------------------------- снег */
+
+  (function snow() {
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var c = document.getElementById('snow');
+    if (!c) return;
+    var ctx = c.getContext('2d');
+    var flakes = [];
+    var dpr = 1;
+
+    function resize() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      c.width = innerWidth * dpr;
+      c.height = innerHeight * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      flakes = [];
+      var count = innerWidth < 420 ? 22 : 34;
+      for (var i = 0; i < count; i++) {
+        flakes.push({
+          x: Math.random() * innerWidth,
+          y: Math.random() * innerHeight,
+          r: 0.9 + Math.random() * 2.1,
+          vy: 0.25 + Math.random() * 0.7,
+          vx: -0.25 + Math.random() * 0.5,
+          a: 0.16 + Math.random() * 0.45
+        });
+      }
+    }
+
+    resize();
+    addEventListener('resize', resize);
+
+    var paused = false;
+    document.addEventListener('visibilitychange', function () { paused = document.hidden; });
+
+    (function frame() {
+      requestAnimationFrame(frame);
+      if (paused) return;
+      ctx.clearRect(0, 0, innerWidth, innerHeight);
+      for (var i = 0; i < flakes.length; i++) {
+        var f = flakes[i];
+        f.y += f.vy; f.x += f.vx + Math.sin((f.y + i * 40) / 90) * 0.22;
+        if (f.y > innerHeight + 6) { f.y = -6; f.x = Math.random() * innerWidth; }
+        if (f.x < -6) f.x = innerWidth + 6;
+        if (f.x > innerWidth + 6) f.x = -6;
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, 6.2832);
+        ctx.fillStyle = 'rgba(255,255,255,' + f.a + ')';
+        ctx.fill();
+      }
+    })();
+  })();
+
+  /* --------------------------------------------------------------- события */
+
+  document.addEventListener('click', function (e) {
+    var el = e.target.closest ? e.target.closest('[data-action]') : null;
+    if (!el) return;
+    var a = el.getAttribute('data-action');
+
+    switch (a) {
+      case 'pick': pickPlayer(el.getAttribute('data-player')); break;
+      case 'start': state.introSeen = true; save(); route(); break;
+      case 'scan': openScanner(); break;
+      case 'manual': openManual(); break;
+      case 'closeScan': closeOverlay(); break;
+      case 'checkTask': checkTask(); break;
+      case 'taskHint':
+        if (Q.stations[state.stage] && Q.stations[state.stage].task) {
+          toast(Q.stations[state.stage].task.hint);
+        }
+        break;
+      case 'next': nextStation(); break;
+      case 'checkWord': checkWord(); break;
+      case 'wordHint': toast(Q.players[state.player].wordHint); break;
+      case 'atSafe': state.atSafe = true; save(); route(); break;
+      case 'openSafe': openSafe(); break;
+      case 'submitManual': {
+        var inp = document.getElementById('manualcode');
+        var v = inp ? inp.value : '';
+        closeOverlay();
+        handleToken(v);
+        break;
+      }
+      case 'reset': resetGame(); break;
+    }
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter') return;
+    var t = e.target;
+    if (!t || !t.getAttribute) return;
+    var action = t.getAttribute('data-enter');
+    if (!action) return;
+    var btn = document.querySelector('[data-action="' + action + '"]');
+    if (btn) { e.preventDefault(); btn.click(); }
+  });
+
+  // Автопереход между разрядами сейфа
+  document.addEventListener('input', function (e) {
+    var t = e.target;
+    if (!t.classList || !t.classList.contains('pin')) return;
+    t.value = t.value.replace(/\D/g, '').slice(0, 1);
+    if (t.value) {
+      var all = [].slice.call(document.querySelectorAll('.pin'));
+      var i = all.indexOf(t);
+      if (i >= 0 && i < all.length - 1) all[i + 1].focus();
+      else if (i === all.length - 1) {
+        var btn = document.querySelector('[data-action="openSafe"]');
+        if (btn) btn.click();
+      }
+    }
+  });
+
+  window.addEventListener('pagehide', closeOverlay);
+
+  /* ------------------------------------------------------------------ старт */
+
+  var params = new URLSearchParams(location.search);
+  var incoming = params.get('s');
+  if (incoming) {
+    try { history.replaceState(null, '', location.pathname); } catch (e) {}
+    handleToken(incoming);
+  }
+  route();
+
+  // service worker для офлайна (только на https, не мешает отладке)
+  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+    addEventListener('load', function () {
+      navigator.serviceWorker.register('sw.js').catch(function () {});
+    });
+  }
+})();
+</script>
+</body>
+</html>
