@@ -3,244 +3,395 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#070b19">
-<title>Новогодний квест</title>
+<meta name="theme-color" content="#050915">
+<title>Тайна новогоднего чемодана</title>
 <style>
   :root{
-    --text:#eef2ff;
-    --muted:#98a5c9;
-    --gold:#f5cb73;
-    --gold2:#e0a53c;
-    --line:rgba(255,255,255,.10);
-    --card:rgba(255,255,255,.055);
-    --ok:#63d99a;
-    --bad:#ff8a8a;
-    --r:22px;
+    --ink:#eaf0ff;
+    --muted:#93a2c9;
+    --gold:#f6cf7d;
+    --gold2:#e2a63f;
+    --gold3:#a96f1b;
+    --ice:#9fd8ff;
+    --line:rgba(255,255,255,.12);
+    --r:26px;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{height:100%}
   body{
     margin:0;
     font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
-    color:var(--text);
+    color:var(--ink);
     background:
-      radial-gradient(1100px 700px at 85% -10%, #1e2b60 0%, transparent 60%),
-      radial-gradient(900px 650px at -10% 105%, #2a1745 0%, transparent 55%),
-      linear-gradient(180deg,#070b19 0%,#0a1029 55%,#070b19 100%);
+      radial-gradient(1200px 820px at 78% -14%, rgba(62,96,196,.52), transparent 62%),
+      radial-gradient(900px 700px at 4% 6%, rgba(118,58,168,.34), transparent 60%),
+      radial-gradient(1100px 720px at 50% 114%, rgba(196,132,44,.20), transparent 62%),
+      linear-gradient(180deg,#050915 0%,#080e22 46%,#050915 100%);
     background-attachment:fixed;
     min-height:100vh;
     min-height:100dvh;
     overflow-x:hidden;
   }
+  body::after{
+    content:'';position:fixed;inset:0;pointer-events:none;z-index:1;
+    background:radial-gradient(120% 80% at 50% 40%, transparent 55%, rgba(0,0,0,.55) 100%);
+  }
   body.lock{overflow:hidden}
-  #snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;opacity:.75}
+  #snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;opacity:.8}
+
+  /* ---------- гирлянда сверху ---------- */
+  .lights{
+    position:fixed;top:0;left:0;right:0;height:30px;z-index:2;
+    display:flex;justify-content:space-between;align-items:flex-start;
+    padding:0 4px;pointer-events:none;
+  }
+  .lights::before{
+    content:'';position:absolute;top:5px;left:0;right:0;height:1px;
+    background:linear-gradient(90deg,transparent,rgba(255,255,255,.22) 12%,rgba(255,255,255,.22) 88%,transparent);
+  }
+  .lights i{
+    position:relative;display:block;width:7px;height:10px;margin-top:2px;
+    border-radius:50% 50% 45% 45%;
+    background:currentColor;
+    box-shadow:0 0 10px currentColor,0 0 22px currentColor;
+    opacity:.35;
+    animation:twinkle 3.4s ease-in-out infinite;
+  }
+  .lights i:nth-child(3n+1){color:#ffd98a}
+  .lights i:nth-child(3n+2){color:#9fd8ff}
+  .lights i:nth-child(3n){color:#ffb3c1}
+  .lights i:nth-child(2n){animation-delay:.7s}
+  .lights i:nth-child(3n){animation-delay:1.4s}
+  .lights i:nth-child(5n){animation-delay:2.1s}
+  @keyframes twinkle{0%,100%{opacity:.25}50%{opacity:.95}}
+
+  /* ---------- снежинки-декор ---------- */
+  .flake{
+    position:fixed;width:260px;height:260px;color:#bfe4ff;opacity:.045;
+    pointer-events:none;z-index:0;
+    animation:spin 90s linear infinite;
+  }
+  .flake.f1{top:-150px;left:-150px}
+  .flake.f2{bottom:-170px;right:-170px;width:320px;height:320px;animation-direction:reverse;animation-duration:120s}
+  @keyframes spin{to{transform:rotate(360deg)}}
 
   .wrap{
-    position:relative;z-index:1;
+    position:relative;z-index:3;
     width:100%;max-width:560px;margin:0 auto;
-    padding:28px 20px calc(36px + env(safe-area-inset-bottom));
+    padding:44px 20px calc(112px + env(safe-area-inset-bottom));
     display:flex;flex-direction:column;gap:16px;
     min-height:100vh;min-height:100dvh;
   }
-  .hero{text-align:center;padding:8px 0 4px}
-  .hero .year{font-size:44px;line-height:1}
-  h1{font-size:clamp(26px,7.4vw,34px);line-height:1.1;margin:10px 0 10px;letter-spacing:-.02em}
-  h2{font-size:clamp(22px,6vw,28px);margin:8px 0}
-  p{margin:0 0 12px;line-height:1.5}
+
+  /* ---------- типографика ---------- */
+  .hero{text-align:center;padding:6px 0 2px}
+  .gift{font-size:52px;line-height:1;filter:drop-shadow(0 10px 24px rgba(246,207,125,.45))}
+  h1{
+    font-size:clamp(27px,7.6vw,36px);line-height:1.06;margin:12px 0 12px;
+    letter-spacing:-.025em;text-wrap:balance;
+    background:linear-gradient(180deg,#ffffff 0%,#ffeec6 42%,var(--gold) 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 6px 20px rgba(246,207,125,.22));
+  }
+  h2{
+    font-size:clamp(24px,6.4vw,30px);margin:10px 0;letter-spacing:-.02em;text-wrap:balance;
+    background:linear-gradient(180deg,#fff7dd,var(--gold) 55%,var(--gold2));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  p{margin:0 0 12px;line-height:1.55}
   p:last-child{margin-bottom:0}
-  .lead{color:var(--muted);font-size:16px;line-height:1.5}
-  .tiny{font-size:13px;color:var(--muted);text-align:center;line-height:1.4}
+  .lead{color:#c3cee9;font-size:16.5px;line-height:1.5}
+  .tiny{font-size:12.5px;color:var(--muted);text-align:center;line-height:1.45;letter-spacing:.01em}
   .muted{color:var(--muted)}
   .center{text-align:center}
-
-  .card{
-    background:var(--card);
-    border:1px solid var(--line);
-    border-radius:var(--r);
-    padding:20px;
-    backdrop-filter:blur(14px);
-    -webkit-backdrop-filter:blur(14px);
-  }
   .kicker{
-    font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;
-    color:var(--gold);margin-bottom:10px;font-weight:700;
+    font-size:11px;letter-spacing:.2em;text-transform:uppercase;
+    color:var(--gold);margin-bottom:12px;font-weight:700;
   }
-  .riddle{font-size:18px;line-height:1.55;white-space:pre-line}
 
+  /* ---------- карточки ---------- */
+  .card{
+    position:relative;border-radius:var(--r);padding:22px;
+    border:1px solid transparent;
+    background:
+      linear-gradient(180deg, rgba(255,255,255,.075), rgba(255,255,255,.028)) padding-box,
+      linear-gradient(150deg, rgba(246,207,125,.5), rgba(255,255,255,.10) 42%, rgba(120,160,255,.28)) border-box;
+    backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+    box-shadow:0 34px 70px -40px rgba(0,0,0,.95), inset 0 1px 0 rgba(255,255,255,.09);
+  }
+  .riddle{font-size:18.5px;line-height:1.6;white-space:pre-line;text-wrap:pretty}
+
+  /* ---------- кнопки ---------- */
   .btn{
-    display:flex;align-items:center;justify-content:center;gap:8px;
-    width:100%;min-height:56px;padding:14px 18px;
-    border-radius:18px;border:1px solid transparent;
-    font-size:17px;font-weight:650;font-family:inherit;
-    cursor:pointer;transition:transform .12s ease,filter .12s ease;
-    text-decoration:none;
+    position:relative;overflow:hidden;
+    display:flex;align-items:center;justify-content:center;gap:9px;
+    width:100%;min-height:58px;padding:15px 20px;
+    border-radius:19px;border:1px solid transparent;
+    font-size:17px;font-weight:650;font-family:inherit;letter-spacing:.005em;
+    cursor:pointer;transition:transform .13s ease,filter .2s ease;
   }
-  .btn:active{transform:scale(.985)}
+  .btn:active{transform:scale(.978)}
   .btn.primary{
-    background:linear-gradient(180deg,var(--gold) 0%,var(--gold2) 100%);
-    color:#2a1d05;
-    box-shadow:0 10px 26px -12px rgba(245,203,115,.75);
+    background:linear-gradient(180deg,#ffe6a8 0%,var(--gold) 38%,var(--gold2) 100%);
+    color:#33230a;
+    box-shadow:0 16px 40px -18px rgba(246,207,125,.9), inset 0 1px 0 rgba(255,255,255,.7);
   }
+  .btn.primary::after{
+    content:'';position:absolute;top:0;left:-60%;width:45%;height:100%;
+    background:linear-gradient(100deg,transparent,rgba(255,255,255,.65),transparent);
+    transform:skewX(-18deg);animation:sweep 4.6s ease-in-out infinite;
+  }
+  @keyframes sweep{0%,72%{left:-60%}88%,100%{left:130%}}
   .btn.ghost{
-    background:rgba(255,255,255,.05);
-    border-color:var(--line);
-    color:var(--text);
-    min-height:48px;font-size:15.5px;font-weight:550;
+    background:rgba(255,255,255,.055);
+    border-color:var(--line);color:#dfe6fa;
+    min-height:50px;font-size:15.5px;font-weight:550;
+    backdrop-filter:blur(10px);
   }
   .linkbtn{
     background:none;border:0;color:var(--muted);
-    font:inherit;font-size:13px;padding:10px;cursor:pointer;
-    text-decoration:underline;text-underline-offset:3px;opacity:.7;
+    font:inherit;font-size:12.5px;padding:10px;cursor:pointer;
+    text-decoration:underline;text-underline-offset:3px;opacity:.65;letter-spacing:.02em;
   }
 
-  .players{display:flex;flex-direction:column;gap:12px}
+  /* ---------- выбор игрока ---------- */
+  .players{display:flex;flex-direction:column;gap:11px}
   .player{
-    display:flex;align-items:center;gap:14px;width:100%;
-    padding:16px 18px;border-radius:18px;
-    background:var(--card);border:1px solid var(--line);
-    color:var(--text);font-family:inherit;font-size:17px;
-    text-align:left;cursor:pointer;transition:transform .12s ease,border-color .2s;
+    position:relative;display:flex;align-items:center;gap:15px;width:100%;
+    padding:15px 18px;border-radius:20px;
+    border:1px solid var(--line);color:var(--ink);
+    background:
+      linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.025)) padding-box,
+      linear-gradient(140deg, rgba(255,255,255,.16), rgba(255,255,255,.03)) border-box;
+    border-color:transparent;
+    font-family:inherit;font-size:17px;text-align:left;cursor:pointer;
+    transition:transform .13s ease,border-color .25s,box-shadow .25s;
+    backdrop-filter:blur(14px);
   }
-  .player:active{transform:scale(.985);border-color:var(--gold)}
-  .pemoji{font-size:30px;line-height:1}
+  .player:active{transform:scale(.982);box-shadow:0 0 0 2px rgba(246,207,125,.35)}
+  .ava{
+    position:relative;overflow:hidden;
+    width:58px;height:58px;flex:0 0 58px;border-radius:50%;
+    display:grid;place-items:center;font-size:26px;
+    background:linear-gradient(160deg,rgba(246,207,125,.22),rgba(246,207,125,.05));
+    border:1.5px solid rgba(246,207,125,.55);
+    box-shadow:0 0 0 4px rgba(246,207,125,.07),0 10px 26px -14px #000;
+  }
+  .ava img{width:100%;height:100%;object-fit:cover;display:block}
   .pmeta{display:flex;flex-direction:column;gap:2px;flex:1}
-  .pmeta b{font-weight:650}
-  .pmeta small{color:var(--muted);font-size:13px}
-  .pgo{color:var(--muted);font-size:22px}
+  .pmeta b{font-weight:650;letter-spacing:-.01em}
+  .pmeta small{color:var(--muted);font-size:12.5px;letter-spacing:.03em;text-transform:uppercase}
+  .arrow{color:rgba(246,207,125,.75);font-size:19px}
 
-  .bar{height:5px;border-radius:99px;background:rgba(255,255,255,.09);overflow:hidden;margin-bottom:9px}
-  .bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--gold2),var(--gold));transition:width .45s ease}
-  .meta{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted);letter-spacing:.02em}
+  /* ---------- HUD + гирлянда-прогресс ---------- */
+  .hud{display:flex;flex-direction:column;gap:11px;padding:2px 2px 0}
+  .hud-row{display:flex;justify-content:space-between;align-items:baseline;font-size:12.5px;color:var(--muted);letter-spacing:.04em}
+  .hud-row b{color:var(--ink);font-size:14px;font-weight:650;letter-spacing:0}
 
-  .hintbar{
-    font-size:14px;color:var(--muted);text-align:center;
-    padding:0 6px;line-height:1.45;
+  /* ---------- полка с буквами внизу ---------- */
+  .letterbar{
+    position:fixed;left:0;right:0;bottom:0;z-index:6;
+    display:flex;justify-content:center;align-items:center;gap:clamp(4px,1.5vw,9px);
+    padding:13px 14px calc(13px + env(safe-area-inset-bottom));
+    background:linear-gradient(180deg,rgba(5,9,21,0) 0%,rgba(5,9,21,.74) 34%,rgba(5,9,21,.96) 100%);
+    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    border-top:1px solid rgba(255,255,255,.06);
   }
+  .letterbar::before{
+    content:'';position:absolute;left:9%;right:9%;top:50%;height:1px;
+    background:linear-gradient(90deg,transparent,rgba(246,207,125,.22),transparent);
+    pointer-events:none;
+  }
+  .letterbar i{
+    position:relative;flex:0 0 auto;
+    width:clamp(27px,7.2vw,34px);height:clamp(27px,7.2vw,34px);
+    border-radius:50%;display:grid;place-items:center;
+    font-style:normal;font-size:clamp(13px,3.9vw,16px);font-weight:750;
+    color:rgba(255,255,255,.22);
+    background:rgba(255,255,255,.05);
+    border:1px dashed rgba(255,255,255,.15);
+    transition:background .4s,color .4s,box-shadow .4s,border-color .4s;
+  }
+  .letterbar i.on{
+    color:#3d2b08;
+    background:radial-gradient(circle at 32% 26%,#fff8dc,#f6cf7d 45%,#d99a2f);
+    border:1px solid rgba(255,240,200,.75);
+    box-shadow:0 0 10px rgba(246,207,125,.75),0 0 24px rgba(246,207,125,.35);
+  }
+  .letterbar i.fresh{animation:pop .55s cubic-bezier(.2,1.4,.4,1)}
 
+  .hintbar{font-size:13.5px;color:var(--muted);text-align:center;padding:0 8px;line-height:1.5}
+
+  /* ---------- физическая миссия ---------- */
+  .mission{
+    border-radius:22px;padding:20px;
+    border:1px dashed rgba(246,207,125,.55);
+    background:linear-gradient(180deg,rgba(246,207,125,.10),rgba(246,207,125,.025));
+    text-align:center;
+  }
+  .mission-ico{font-size:38px;line-height:1;margin-bottom:8px;filter:drop-shadow(0 6px 16px rgba(159,216,255,.45))}
+  .mission-title{font-size:17px;font-weight:700;color:var(--gold);margin-bottom:10px;letter-spacing:.02em}
+  .mission p{margin:0;font-size:15px;line-height:1.58;color:#d6ddf2;text-align:left}
+
+  /* ---------- поля ---------- */
   .field{
-    width:100%;min-height:56px;padding:14px 18px;
-    border-radius:16px;border:1px solid var(--line);
-    background:rgba(255,255,255,.06);color:var(--text);
-    font-family:inherit;font-size:20px;text-align:center;
-    outline:none;transition:border-color .2s;
+    width:100%;min-height:58px;padding:15px 18px;
+    border-radius:17px;border:1px solid var(--line);
+    background:rgba(255,255,255,.06);color:var(--ink);
+    font-family:inherit;font-size:20px;text-align:center;outline:none;
+    transition:border-color .2s,box-shadow .2s;
   }
-  .field:focus{border-color:var(--gold)}
-  .field::placeholder{color:rgba(152,165,201,.55);font-size:16px}
-  .field.shake{animation:shake .35s}
-  @keyframes shake{
-    0%,100%{transform:translateX(0)}
-    25%{transform:translateX(-7px)}
-    75%{transform:translateX(7px)}
-  }
+  .field:focus{border-color:rgba(246,207,125,.75);box-shadow:0 0 0 4px rgba(246,207,125,.10)}
+  .field::placeholder{color:rgba(147,162,201,.55);font-size:16px}
+  .field.shake{animation:shake .34s}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
 
-  .chips{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin:14px 0 4px}
+  /* ---------- плитки букв ---------- */
+  .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:16px 0 4px}
   .chips span{
-    display:inline-flex;align-items:center;justify-content:center;
-    min-width:36px;height:40px;padding:0 8px;
-    border-radius:11px;background:rgba(255,255,255,.07);
-    border:1px solid var(--line);
-    font-size:19px;font-weight:650;letter-spacing:.02em;
+    display:inline-grid;place-items:center;min-width:37px;height:44px;padding:0 9px;
+    border-radius:12px;font-size:19px;font-weight:650;
+    background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.035));
+    border:1px solid rgba(255,255,255,.13);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.17),0 8px 18px -12px #000;
   }
-  .chips.big span{min-width:42px;height:46px;font-size:23px;color:var(--gold)}
-  .chips span.new{border-color:var(--gold);color:var(--gold);background:rgba(245,203,115,.1)}
-
-  .letterwrap{display:flex;flex-direction:column;align-items:center;gap:6px;padding:6px 0 14px}
-  .badge{
-    width:132px;height:132px;border-radius:50%;
-    display:flex;align-items:center;justify-content:center;
-    font-size:74px;font-weight:800;color:#2a1d05;
-    background:radial-gradient(circle at 32% 26%,#fff0c9,#f5cb73 45%,#d99a2f 100%);
-    box-shadow:0 0 0 10px rgba(245,203,115,.08),0 22px 60px -18px rgba(245,203,115,.85);
-    animation:pop .5s cubic-bezier(.2,1.5,.5,1);
+  .chips span.new{
+    border-color:rgba(246,207,125,.85);color:var(--gold);
+    box-shadow:0 0 0 3px rgba(246,207,125,.13),inset 0 1px 0 rgba(255,255,255,.2);
   }
-  @keyframes pop{0%{transform:scale(.4);opacity:0}100%{transform:scale(1);opacity:1}}
-  .flavor{color:var(--muted);font-size:15px}
+  .chips.big span{min-width:44px;height:50px;font-size:23px}
 
-  .digitwrap{display:flex;justify-content:center;padding:14px 0 6px}
+  /* ---------- ёлочный шар с буквой ---------- */
+  .reward{display:flex;flex-direction:column;align-items:center;padding:10px 0 4px}
+  .bauble{
+    position:relative;width:152px;height:152px;border-radius:50%;
+    display:grid;place-items:center;margin-top:14px;
+    background:radial-gradient(circle at 30% 24%,#fff9e2 0%,#f9dc95 26%,#e8ac45 60%,#9d6014 100%);
+    box-shadow:
+      0 0 0 9px rgba(246,207,125,.07),
+      0 30px 70px -22px rgba(246,207,125,.6),
+      inset -16px -20px 38px rgba(110,55,0,.4),
+      inset 14px 16px 32px rgba(255,255,255,.6);
+    animation:drop .65s cubic-bezier(.2,1.35,.4,1);
+  }
+  .bauble::before{
+    content:'';position:absolute;left:19%;top:11%;width:33%;height:23%;
+    border-radius:50%;background:rgba(255,255,255,.8);filter:blur(8px);transform:rotate(-25deg);
+  }
+  .bauble::after{
+    content:'';position:absolute;left:50%;top:-17px;transform:translateX(-50%);
+    width:24px;height:17px;border-radius:7px 7px 2px 2px;
+    background:linear-gradient(180deg,#efd08c,#a97e2c);
+    box-shadow:0 3px 8px rgba(0,0,0,.45);
+  }
+  .bauble b{font-size:76px;font-weight:800;color:#3d2b08;text-shadow:0 2px 0 rgba(255,255,255,.5)}
+  @keyframes drop{0%{transform:translateY(-26px) scale(.7);opacity:0}100%{transform:none;opacity:1}}
+  .reward-title{margin-top:22px;font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);font-weight:650}
+  .flavor{color:var(--muted);font-size:15px;text-align:center;margin-top:6px}
+
+  /* ---------- цифра ---------- */
+  .digitwrap{display:flex;flex-direction:column;align-items:center;padding:12px 0 4px}
   .digit{
-    font-size:120px;line-height:1;font-weight:800;
-    background:linear-gradient(180deg,#fff2cd,var(--gold) 55%,var(--gold2));
+    font-size:clamp(104px,34vw,148px);line-height:.92;font-weight:850;letter-spacing:-.04em;
+    background:linear-gradient(180deg,#fff8e0 0%,var(--gold) 46%,var(--gold2) 100%);
     -webkit-background-clip:text;background-clip:text;color:transparent;
-    filter:drop-shadow(0 12px 30px rgba(245,203,115,.35));
-    animation:pop .5s cubic-bezier(.2,1.5,.5,1);
+    filter:drop-shadow(0 20px 46px rgba(246,207,125,.42));
+    animation:drop .6s cubic-bezier(.2,1.35,.4,1);
   }
 
+  /* ---------- замок ---------- */
+  .lockcard{text-align:center}
+  .lockicon{
+    font-size:34px;margin-bottom:6px;
+    filter:drop-shadow(0 0 18px rgba(246,207,125,.55));
+  }
   .slots{display:flex;gap:10px;justify-content:center;margin-top:18px}
-  .slot{display:flex;flex-direction:column;align-items:center;gap:8px;flex:1}
-  .slot span{font-size:12px;color:var(--muted);text-align:center;line-height:1.25}
+  .slot{display:flex;flex-direction:column;align-items:center;gap:9px;flex:1}
+  .slot span{font-size:11.5px;color:var(--muted);text-align:center;line-height:1.25;letter-spacing:.05em;text-transform:uppercase}
   .pin{
-    width:100%;height:74px;border-radius:16px;
-    border:1px solid var(--line);background:rgba(255,255,255,.07);
-    color:var(--gold);font-family:inherit;font-size:34px;font-weight:700;
-    text-align:center;outline:none;
+    width:100%;height:86px;border-radius:19px;
+    border:1px solid rgba(246,207,125,.28);
+    background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.03));
+    color:var(--gold);font-family:inherit;font-size:40px;font-weight:750;
+    text-align:center;outline:none;box-shadow:inset 0 2px 10px rgba(0,0,0,.35);
+    transition:border-color .2s,box-shadow .2s;
   }
-  .pin:focus{border-color:var(--gold)}
+  .pin:focus{border-color:var(--gold);box-shadow:0 0 0 4px rgba(246,207,125,.13),inset 0 2px 10px rgba(0,0,0,.35)}
 
-  .win{text-align:center;padding:20px 0}
-  .bigemoji{font-size:70px;line-height:1;animation:pop .6s cubic-bezier(.2,1.5,.5,1)}
-  .win h2{
-    margin:14px 0 10px;
-    background:linear-gradient(180deg,#fff2cd,var(--gold) 60%,var(--gold2));
-    -webkit-background-clip:text;background-clip:text;color:transparent;
+  /* ---------- письмо ---------- */
+  .letter{
+    position:relative;border-radius:22px;padding:24px 22px 22px;
+    background:linear-gradient(170deg,#fdf7e8 0%,#f6ecd6 60%,#eee0c4 100%);
+    color:#2c2416;
+    box-shadow:0 34px 70px -34px rgba(0,0,0,.9), inset 0 1px 0 #fff;
+    transform:rotate(-.35deg);
   }
-
-  ul.rules{margin:14px 0 0;padding-left:20px;line-height:1.7;font-size:15.5px;color:#cfd8f2}
-  ul.rules li{margin-bottom:4px}
+  .letter .kicker{color:#9a6d1f;margin-bottom:10px}
+  .letter .story{font-size:16.5px;line-height:1.62;color:#3a3021;margin:0}
+  .stamp{
+    position:absolute;top:-16px;right:16px;width:52px;height:52px;border-radius:50%;
+    display:grid;place-items:center;font-size:24px;
+    background:radial-gradient(circle at 34% 28%,#fff6d8,#e9bf6a 55%,#b8811f);
+    box-shadow:0 10px 24px -10px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,255,255,.7);
+  }
+  ul.rules{margin:14px 0 0;padding-left:19px;line-height:1.75;font-size:15.5px;color:#c6d1ec}
+  ul.rules li{margin-bottom:5px}
   ul.rules b{color:var(--gold);font-weight:650}
 
-  /* overlay */
+  /* ---------- победа ---------- */
+  .win{text-align:center;padding:22px 0}
+  .winemoji{font-size:74px;line-height:1;animation:drop .7s cubic-bezier(.2,1.35,.4,1)}
+
+  /* ---------- оверлей ---------- */
   #overlay{
     position:fixed;inset:0;z-index:50;display:none;
-    background:rgba(4,7,16,.86);
-    backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+    background:rgba(3,6,15,.88);
+    backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);
     align-items:flex-end;justify-content:center;
     padding:16px;padding-bottom:calc(16px + env(safe-area-inset-bottom));
   }
   #overlay.on{display:flex}
   .sheet{
     width:100%;max-width:520px;
-    background:#0d1430;border:1px solid var(--line);
-    border-radius:26px;padding:20px;
-    display:flex;flex-direction:column;gap:12px;
-    animation:up .25s ease;
+    background:linear-gradient(180deg,#101a3d,#0a1128);
+    border:1px solid var(--line);border-radius:26px;padding:20px;
+    display:flex;flex-direction:column;gap:13px;
+    box-shadow:0 40px 80px -30px #000;
+    animation:up .26s ease;
   }
-  @keyframes up{from{transform:translateY(24px);opacity:0}to{transform:translateY(0);opacity:1}}
+  @keyframes up{from{transform:translateY(26px);opacity:0}to{transform:none;opacity:1}}
   .sheet h3{margin:0;font-size:19px}
   .row{display:flex;gap:10px}
   .row .btn{flex:1}
   .vwrap{position:relative}
   .scan video{
     width:100%;aspect-ratio:3/4;max-height:56vh;
-    object-fit:cover;border-radius:18px;background:#000;display:block;
+    object-fit:cover;border-radius:19px;background:#000;display:block;
   }
   .reticle{
     position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
-    width:220px;height:220px;border-radius:24px;
-    border:2px solid rgba(245,203,115,.9);
-    box-shadow:0 0 0 1px rgba(245,203,115,.25), 0 0 40px rgba(245,203,115,.15) inset;
+    width:220px;height:220px;border-radius:26px;
+    border:2px solid rgba(246,207,125,.92);
+    box-shadow:0 0 0 1px rgba(246,207,125,.25), inset 0 0 46px rgba(246,207,125,.12);
     pointer-events:none;
   }
   .reticle:after{
     content:'';position:absolute;left:6%;right:6%;height:2px;border-radius:2px;
-    background:linear-gradient(90deg,transparent,rgba(245,203,115,.95),transparent);
+    background:linear-gradient(90deg,transparent,rgba(246,207,125,.95),transparent);
     animation:scanline 2.2s ease-in-out infinite;
   }
-  @keyframes scanline{
-    0%,100%{top:8%}
-    50%{top:92%}
-  }
-  .scanmsg{text-align:center;font-size:14px;color:var(--muted);line-height:1.4;min-height:20px}
+  @keyframes scanline{0%,100%{top:8%}50%{top:92%}}
+  .scanmsg{text-align:center;font-size:13.5px;color:var(--muted);line-height:1.45;min-height:20px}
 
   #toast{
-    position:fixed;left:50%;bottom:calc(26px + env(safe-area-inset-bottom));
-    transform:translate(-50%,20px);
+    position:fixed;left:50%;bottom:calc(104px + env(safe-area-inset-bottom));
+    transform:translate(-50%,22px);
     max-width:min(92vw,460px);
-    background:#18204a;color:var(--text);
-    border:1px solid var(--line);border-radius:16px;
-    padding:13px 18px;font-size:14.5px;line-height:1.4;text-align:center;
-    box-shadow:0 18px 40px -20px #000;
-    opacity:0;pointer-events:none;transition:opacity .22s,transform .22s;
-    z-index:80;
+    background:linear-gradient(180deg,#1a2450,#131c3d);
+    color:var(--ink);border:1px solid var(--line);border-radius:17px;
+    padding:13px 18px;font-size:14.5px;line-height:1.45;text-align:center;
+    box-shadow:0 22px 50px -22px #000;
+    opacity:0;pointer-events:none;transition:opacity .22s,transform .22s;z-index:80;
   }
   #toast.on{opacity:1;transform:translate(-50%,0)}
 
@@ -251,6 +402,21 @@
 </head>
 <body>
 <canvas id="snow"></canvas>
+<div class="lights" id="lights" aria-hidden="true"></div>
+<svg class="flake f1" viewBox="0 0 100 100" aria-hidden="true">
+  <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+    <path d="M50 5v90M10 27l80 46M10 73l80-46"/>
+    <path d="M50 21l-9-9M50 21l9-9M50 79l-9 9M50 79l9 9"/>
+    <path d="M25 39l-12-3M25 39l-3-12M75 61l12 3M75 61l3 12"/>
+    <path d="M25 61l-12 3M25 61l-3 12M75 39l12-3M75 39l3-12"/>
+  </g>
+</svg>
+<svg class="flake f2" viewBox="0 0 100 100" aria-hidden="true">
+  <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+    <path d="M50 5v90M10 27l80 46M10 73l80-46"/>
+    <path d="M50 21l-9-9M50 21l9-9M50 79l-9 9M50 79l9 9"/>
+  </g>
+</svg>
 <main id="app"></main>
 <div id="overlay"></div>
 <div id="toast"></div>
@@ -295,12 +461,9 @@
     });
   }
 
-  // Приводим ответ к сравнимому виду: верхний регистр, ё→е, без пробелов и знаков
   function norm(s) {
     return String(s == null ? '' : s)
-      .toUpperCase()
-      .replace(/Ё/g, 'Е')
-      .replace(/[^А-ЯA-Z0-9]/g, '');
+      .toUpperCase().replace(/Ё/g, 'Е').replace(/[^А-ЯA-Z0-9]/g, '');
   }
 
   function toast(msg) {
@@ -315,8 +478,81 @@
     try { if (navigator.vibrate) navigator.vibrate(ms || 25); } catch (e) {}
   }
 
-  function shell(html) {
-    return '<div class="wrap">' + html + '</div>';
+  function shell(html) { return '<div class="wrap">' + html + '</div>'; }
+
+  // Загадка и задание конкретного игрока на конкретной станции
+  function variant(st) {
+    var v = st.variants || {};
+    return v[state.player] || v.milana || v.marina || v.vika || { riddle: '', task: null };
+  }
+
+  /* ---------------------------------------------------------------- звук */
+
+  var actx = null;
+
+  function chime(kind) {
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      actx = actx || new AC();
+      if (actx.state === 'suspended') actx.resume();
+      var notes = kind === 'win' ? [523.25, 659.25, 783.99, 1046.5] : [880, 1174.66];
+      var t0 = actx.currentTime;
+      notes.forEach(function (f, i) {
+        var t = t0 + i * 0.085;
+        var o = actx.createOscillator();
+        var g = actx.createGain();
+        o.type = 'sine';
+        o.frequency.value = f;
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(0.09, t + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.42);
+        o.connect(g); g.connect(actx.destination);
+        o.start(t); o.stop(t + 0.45);
+      });
+    } catch (e) {}
+  }
+
+  /* ------------------------------------------------------- голос Деда Мороза */
+
+  var voiceEl = null;
+  var voiceReady = false;
+
+  function initVoice() {
+    try {
+      voiceEl = new Audio();
+      voiceEl.preload = 'metadata';
+      voiceEl.src = 'voice.mp3';
+      voiceEl.addEventListener('loadedmetadata', function () {
+        voiceReady = true;
+        mountVoice();
+      });
+      voiceEl.addEventListener('error', function () {
+        voiceReady = false;
+        mountVoice();
+      });
+    } catch (e) { voiceEl = null; }
+  }
+
+  function mountVoice() {
+    var slot = document.getElementById('voiceslot');
+    if (!slot) return;
+    slot.innerHTML = voiceReady
+      ? '<button class="btn primary" data-action="voice">▶ Послание Деда Мороза</button>'
+      : '';
+  }
+
+  function playVoice() {
+    if (!voiceEl) return;
+    try {
+      voiceEl.currentTime = 0;
+      var p = voiceEl.play();
+      if (p && p.catch) p.catch(function () {
+        toast('Не удалось включить звук — проверь громкость телефона.');
+      });
+    } catch (e) {
+      toast('Не удалось включить звук.');
+    }
   }
 
   /* --------------------------------------------------------------- routing */
@@ -334,23 +570,46 @@
     return renderSafe();
   }
 
+  function hud(step, lit) {
+    return '<div class="hud">' +
+        '<div class="hud-row">' +
+          '<span>Станция <b>' + (step + 1) + '</b> из ' + N + '</span>' +
+          '<span><b>' + lit + '</b> / ' + N + '</span>' +
+        '</div>' +
+      '</div>';
+  }
+
+  // Полка собранных букв — видна всегда, внизу экрана
+  function letterBar(fresh) {
+    var items = '';
+    for (var i = 0; i < N; i++) {
+      var l = state.letters[i];
+      items += '<i class="' + (l ? 'on' : '') + (fresh === i ? ' fresh' : '') + '">' +
+        (l ? esc(l) : '') + '</i>';
+    }
+    return '<div class="letterbar">' + items + '</div>';
+  }
+
   /* ---------------------------------------------------------- экран игрока */
 
   function renderPlayer() {
     var cards = Object.keys(Q.players).map(function (id) {
       var p = Q.players[id];
+      var avatar = p.photo
+        ? '<span class="ava"><img src="' + esc(p.photo) + '" alt=""></span>'
+        : '<span class="ava">' + esc(p.emoji || '🙂') + '</span>';
       return '<button class="player" data-action="pick" data-player="' + id + '">' +
-        '<span class="pemoji">' + esc(p.emoji || '🙂') + '</span>' +
+        avatar +
         '<span class="pmeta"><b>' + esc(p.name) + '</b>' +
         (p.role ? '<small>' + esc(p.role) + '</small>' : '') + '</span>' +
-        '<span class="pgo">›</span></button>';
+        '<span class="arrow">→</span></button>';
     }).join('');
 
     $app.innerHTML = shell(
       '<header class="hero">' +
-        '<div class="year">🎄</div>' +
-        '<h1>' + esc(Q.title) + '</h1>' +
-        '<p class="lead">Сейф закрыт на три цифры. Ключ к нему — три слова: по одному на каждого игрока.</p>' +
+        '<div class="gift">🎁</div>' +
+        '<h1>Тайна новогоднего чемодана</h1>' +
+        '<p class="lead">Три игрока, девять подсказок и один замок с тремя цифрами.</p>' +
       '</header>' +
       '<div class="players">' + cards + '</div>' +
       '<p class="tiny">Выбери своё имя. Каждый играет со своего телефона.</p>' +
@@ -372,6 +631,9 @@
     };
     save();
     route();
+    // Касание имени — это действие пользователя, значит звук уже разрешён.
+    // NFC-метка открывает экран, тап по имени запускает голос Деда Мороза.
+    if (voiceReady) setTimeout(playVoice, 320);
   }
 
   /* ----------------------------------------------------------- экран входа */
@@ -379,46 +641,56 @@
   function renderIntro() {
     var p = Q.players[state.player];
     $app.innerHTML = shell(
+      '<div class="letter">' +
+        '<div class="stamp">🎅</div>' +
+        '<div class="kicker">Послание от Деда Мороза</div>' +
+        '<p class="story">Здравствуйте! Я отправил вам чемодан с подарками, ' +
+        'но злая вьюга заколдовала замок. Он откроется только тремя цифрами.<br><br>' +
+        'Каждому из вас я оставил по девять подсказок. Соберите девять букв, ' +
+        'сложите слово — и получите свою цифру. Втроём вы откроете чемодан. Удачи!</p>' +
+      '</div>' +
+      '<div id="voiceslot"></div>' +
       '<div class="card">' +
-        '<div class="kicker">Привет, ' + esc(p.name) + '!</div>' +
-        '<p>Перед тобой сейф. Внутри — подарок, но он заперт на три цифры.</p>' +
-        '<p>Дед Мороз спрятал подсказки по всей квартире. На каждом месте — наклейка с QR-кодом.</p>' +
+        '<div class="kicker">Как играть, ' + esc(p.name) + '</div>' +
         '<ul class="rules">' +
           '<li><b>9 станций</b> — девять букв.</li>' +
           '<li>Из букв сложи слово — получишь <b>свою цифру</b>.</li>' +
-          '<li>Втроём соберите три цифры и откройте сейф.</li>' +
+          '<li>Втроём соберите три цифры и откройте замок.</li>' +
         '</ul>' +
       '</div>' +
-      '<button class="btn primary" data-action="start">Поехали 🚀</button>'
+      '<button class="btn primary" data-action="start">Начать поиски</button>'
     );
+    mountVoice();
   }
 
   /* --------------------------------------------------------- экран станции */
 
   function renderStation() {
     var st = Q.stations[state.stage];
+    var v = variant(st);
     var n = state.stage + 1;
     var phase = state.phase || 'riddle';
-    var pct = Math.round((state.stage / N) * 100);
 
-    var head =
-      '<div>' +
-        '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
-        '<div class="meta"><span>Станция ' + n + ' из ' + N + '</span>' +
-        '<span>букв собрано: ' + state.letters.length + '</span></div>' +
-      '</div>';
-
-    if (phase === 'puzzle' && st.task) {
+    if (phase === 'puzzle' && v.task) {
+      var mission = st.physical
+        ? '<div class="mission">' +
+            '<div class="mission-ico">' + esc(st.physical.icon || '✨') + '</div>' +
+            '<div class="mission-title">' + esc(st.physical.title) + '</div>' +
+            '<p>' + esc(st.physical.text) + '</p>' +
+          '</div>'
+        : '';
       $app.innerHTML = shell(
-        head +
+        hud(state.stage, state.letters.length) +
+        mission +
         '<div class="card">' +
           '<div class="kicker">Задание</div>' +
-          '<p class="riddle">' + esc(st.task.q) + '</p>' +
+          '<p class="riddle">' + esc(v.task.q) + '</p>' +
         '</div>' +
         '<input class="field" id="ans" data-enter="checkTask" autocomplete="off" ' +
           'autocapitalize="characters" spellcheck="false" placeholder="Твой ответ">' +
         '<button class="btn primary" data-action="checkTask">Проверить</button>' +
-        '<button class="btn ghost" data-action="taskHint">Подсказка</button>'
+        '<button class="btn ghost" data-action="taskHint">Подсказка</button>' +
+        letterBar()
       );
       focusAns();
       return;
@@ -426,29 +698,29 @@
 
     if (phase === 'reward') {
       var letter = state.letters[state.letters.length - 1] || '';
-      var chips = state.letters.map(function (l, i) {
-        return '<span' + (i === state.letters.length - 1 ? ' class="new"' : '') + '>' + esc(l) + '</span>';
-      }).join('');
       $app.innerHTML = shell(
-        head +
-        '<div class="letterwrap"><div class="badge">' + esc(letter) + '</div></div>' +
-        '<p class="center">Буква ' + n + ' из ' + N + '</p>' +
-        (st.flavor ? '<p class="center flavor">' + esc(st.flavor) + '</p>' : '') +
-        '<div class="chips">' + chips + '</div>' +
-        '<button class="btn primary" data-action="next">Дальше →</button>'
+        hud(state.stage, state.letters.length) +
+        '<div class="reward">' +
+          '<div class="bauble"><b>' + esc(letter) + '</b></div>' +
+          '<p class="reward-title">Буква ' + n + ' из ' + N + '</p>' +
+          (st.flavor ? '<p class="flavor">' + esc(st.flavor) + '</p>' : '') +
+        '</div>' +
+        '<button class="btn primary" data-action="next">Дальше</button>' +
+        letterBar(state.letters.length - 1)
       );
       return;
     }
 
     $app.innerHTML = shell(
-      head +
+      hud(state.stage, state.letters.length) +
       '<div class="card">' +
         '<div class="kicker">Загадка ' + n + '</div>' +
-        '<p class="riddle">' + esc(st.riddle) + '</p>' +
+        '<p class="riddle">' + esc(v.riddle) + '</p>' +
       '</div>' +
-      '<p class="hintbar">Найди это место. Там — наклейка с QR-кодом.</p>' +
+      '<p class="hintbar">Найди это место — там наклейка с QR-кодом</p>' +
       '<button class="btn primary" data-action="scan">📷 Сканировать QR-код</button>' +
-      '<button class="btn ghost" data-action="manual">Ввести код вручную</button>'
+      '<button class="btn ghost" data-action="manual">Ввести код вручную</button>' +
+      letterBar()
     );
   }
 
@@ -462,14 +734,12 @@
 
   function checkTask() {
     var st = Q.stations[state.stage];
+    var v = variant(st);
     var el = document.getElementById('ans');
-    if (!st.task || !el) return;
-    var v = el.value;
-    var ok = st.task.a.some(function (a) { return norm(a) === norm(v); });
+    if (!v.task || !el) return;
+    var ok = v.task.a.some(function (a) { return norm(a) === norm(el.value); });
     if (ok) {
-      award();
-      save();
-      route();
+      award(); save(); route();
     } else {
       toast('Не то. Попробуй ещё раз.');
       el.classList.remove('shake');
@@ -481,10 +751,10 @@
 
   function award() {
     var p = Q.players[state.player];
-    var letter = p.letters[state.stage];
-    state.letters.push(letter);
+    state.letters.push(p.letters[state.stage]);
     state.phase = 'reward';
     buzz(40);
+    chime('letter');
   }
 
   function nextStation() {
@@ -497,7 +767,6 @@
   /* ------------------------------------------------------------ экран слова */
 
   function renderWord() {
-    var p = Q.players[state.player];
     var chips = state.letters.map(function (l) { return '<span>' + esc(l) + '</span>'; }).join('');
     $app.innerHTML = shell(
       '<div class="card">' +
@@ -519,8 +788,7 @@
     if (!el) return;
     if (norm(el.value) === norm(p.word)) {
       state.wordSolved = true;
-      save();
-      buzz(60);
+      save(); buzz(60); chime('letter');
       route();
     } else {
       toast('Пока не то. Переставь буквы и попробуй снова.');
@@ -539,13 +807,13 @@
       '<p class="center kicker" style="margin-bottom:0">Твоя цифра</p>' +
       '<div class="digitwrap"><div class="digit">' + esc(p.digit) + '</div></div>' +
       '<p class="center">Запомни её. Запиши, если боишься забыть.</p>' +
-      '<p class="center muted" style="font-size:15px">Теперь вернись к сейфу. ' +
+      '<p class="center muted" style="font-size:15px">Теперь вернись к чемодану. ' +
         'Когда все трое будут рядом — введите цифры.</p>' +
-      '<button class="btn primary" data-action="atSafe">Я у сейфа →</button>'
+      '<button class="btn primary" data-action="atSafe">Я у чемодана →</button>'
     );
   }
 
-  /* ------------------------------------------------------------- экран сейфа */
+  /* ------------------------------------------------------------- экран замка */
 
   function renderSafe() {
     var slots = Q.safeOrder.map(function (id, i) {
@@ -556,12 +824,13 @@
     }).join('');
 
     $app.innerHTML = shell(
-      '<div class="card">' +
-        '<div class="kicker">Сейф</div>' +
+      '<div class="card lockcard">' +
+        '<div class="lockicon">🔒</div>' +
+        '<div class="kicker">Замок на чемодане</div>' +
         '<p>Три цифры — по одной от каждого игрока. Вводите в этом порядке:</p>' +
         '<div class="slots">' + slots + '</div>' +
       '</div>' +
-      '<button class="btn primary" data-action="openSafe">Открыть сейф 🔓</button>' +
+      '<button class="btn primary" data-action="openSafe">Открыть чемодан 🔓</button>' +
       '<p class="tiny">Если цифра не подходит — проверьте, кто чью получил.</p>'
     );
     var first = document.querySelector('.pin');
@@ -575,11 +844,10 @@
     if (typed.length < pins.length) { toast('Введите все три цифры'); return; }
     if (typed === want) {
       state.safeOpen = true;
-      save();
-      buzz([30, 60, 30]);
+      save(); buzz([30, 60, 30]);
       route();
     } else {
-      toast('Сейф не поддался. Проверьте цифры.');
+      toast('Замок не поддался. Проверьте цифры.');
       pins.forEach(function (p) { p.value = ''; });
       var f = document.querySelector('.pin');
       if (f) f.focus();
@@ -589,12 +857,13 @@
   function renderWin() {
     $app.innerHTML = shell(
       '<div class="win">' +
-        '<div class="bigemoji">🎉</div>' +
-        '<h2>Сейф открыт!</h2>' +
-        '<p class="lead">Три слова, три цифры — и подарок ваш.</p>' +
+        '<div class="winemoji">🎉</div>' +
+        '<h2>Чемодан открыт!</h2>' +
+        '<p class="lead">Три слова, три цифры — и подарки ваши.</p>' +
         '<p>С Новым годом! 🎄</p>' +
       '</div>'
     );
+    chime('win');
     confetti();
   }
 
@@ -637,7 +906,6 @@
         video: { facingMode: { ideal: 'environment' } },
         audio: false
       });
-      // пока ждали разрешение, окно могли закрыть — не оставляем камеру включённой
       if (document.getElementById('cam') !== v) {
         try { scanStream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
         scanStream = null;
@@ -742,7 +1010,6 @@
     var code = parseToken(raw);
     if (!code) { toast('Код не распознан'); return; }
 
-    // Стартовая наклейка на сейфе
     if (code.toUpperCase() === String(Q.startToken).toUpperCase()) {
       toast(state
         ? 'Это старт. Ты уже в игре — ищи следующую подсказку!'
@@ -750,10 +1017,7 @@
       return;
     }
 
-    if (!state) {
-      toast('Сначала выбери своё имя на экране');
-      return;
-    }
+    if (!state) { toast('Сначала выбери своё имя на экране'); return; }
 
     var i = findStation(code);
     if (i < 0) { toast('Такой подсказки в игре нет 🤔'); return; }
@@ -765,15 +1029,11 @@
     if (phase === 'puzzle') { toast('Сначала разгадай задание на экране'); return; }
 
     var st = Q.stations[state.stage];
-    if (st.task) {
+    if (variant(st).task) {
       state.phase = 'puzzle';
-      save();
-      buzz(20);
-      route();
+      save(); buzz(20); route();
     } else {
-      award();
-      save();
-      route();
+      award(); save(); route();
     }
   }
 
@@ -783,8 +1043,7 @@
     if (!window.confirm('Сбросить всю игру? Буквы и прогресс пропадут.')) return;
     try { localStorage.removeItem(LS_KEY); } catch (e) {}
     state = null;
-    var url = location.pathname;
-    location.replace(url);
+    location.replace(location.pathname);
   }
 
   /* ------------------------------------------------------------- конфетти */
@@ -799,14 +1058,14 @@
     c.height = innerHeight * dpr;
     var ctx = c.getContext('2d');
     ctx.scale(dpr, dpr);
-    var colors = ['#f5cb73', '#e0a53c', '#ffffff', '#8fb4ff', '#63d99a', '#ff9fb0'];
+    var colors = ['#f6cf7d', '#e2a63f', '#ffffff', '#9fd8ff', '#ffe6a8', '#ffb3c1'];
     var parts = [];
-    for (var i = 0; i < 90; i++) {
+    for (var i = 0; i < 100; i++) {
       parts.push({
-        x: innerWidth / 2 + (Math.random() - 0.5) * 120,
+        x: innerWidth / 2 + (Math.random() - 0.5) * 130,
         y: innerHeight * 0.42,
-        vx: (Math.random() - 0.5) * 11,
-        vy: -Math.random() * 11 - 3,
+        vx: (Math.random() - 0.5) * 12,
+        vy: -Math.random() * 12 - 3,
         s: 4 + Math.random() * 6,
         r: Math.random() * Math.PI,
         vr: (Math.random() - 0.5) * 0.3,
@@ -845,15 +1104,14 @@
     if (!c) return;
     var ctx = c.getContext('2d');
     var flakes = [];
-    var dpr = 1;
 
     function resize() {
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
       c.width = innerWidth * dpr;
       c.height = innerHeight * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       flakes = [];
-      var count = innerWidth < 420 ? 22 : 34;
+      var count = innerWidth < 420 ? 24 : 36;
       for (var i = 0; i < count; i++) {
         flakes.push({
           x: Math.random() * innerWidth,
@@ -861,7 +1119,7 @@
           r: 0.9 + Math.random() * 2.1,
           vy: 0.25 + Math.random() * 0.7,
           vx: -0.25 + Math.random() * 0.5,
-          a: 0.16 + Math.random() * 0.45
+          a: 0.14 + Math.random() * 0.42
         });
       }
     }
@@ -890,6 +1148,17 @@
     })();
   })();
 
+  /* ------------------------------------------------------------- гирлянда */
+
+  (function lights() {
+    var box = document.getElementById('lights');
+    if (!box) return;
+    var html = '';
+    var count = Math.min(14, Math.max(8, Math.round(innerWidth / 34)));
+    for (var i = 0; i < count; i++) html += '<i></i>';
+    box.innerHTML = html;
+  })();
+
   /* --------------------------------------------------------------- события */
 
   document.addEventListener('click', function (e) {
@@ -900,15 +1169,19 @@
     switch (a) {
       case 'pick': pickPlayer(el.getAttribute('data-player')); break;
       case 'start': state.introSeen = true; save(); route(); break;
+      case 'voice': playVoice(); break;
       case 'scan': openScanner(); break;
       case 'manual': openManual(); break;
       case 'closeScan': closeOverlay(); break;
       case 'checkTask': checkTask(); break;
-      case 'taskHint':
-        if (Q.stations[state.stage] && Q.stations[state.stage].task) {
-          toast(Q.stations[state.stage].task.hint);
+      case 'taskHint': {
+        var hintStation = Q.stations[state.stage];
+        if (hintStation) {
+          var hv = variant(hintStation);
+          if (hv.task) toast(hv.task.hint);
         }
         break;
+      }
       case 'next': nextStation(); break;
       case 'checkWord': checkWord(); break;
       case 'wordHint': toast(Q.players[state.player].wordHint); break;
@@ -935,7 +1208,6 @@
     if (btn) { e.preventDefault(); btn.click(); }
   });
 
-  // Автопереход между разрядами сейфа
   document.addEventListener('input', function (e) {
     var t = e.target;
     if (!t.classList || !t.classList.contains('pin')) return;
@@ -955,6 +1227,8 @@
 
   /* ------------------------------------------------------------------ старт */
 
+  initVoice();
+
   var params = new URLSearchParams(location.search);
   var incoming = params.get('s');
   if (incoming) {
@@ -963,7 +1237,6 @@
   }
   route();
 
-  // service worker для офлайна (только на https, не мешает отладке)
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
     addEventListener('load', function () {
       navigator.serviceWorker.register('sw.js').catch(function () {});
