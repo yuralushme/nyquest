@@ -531,6 +531,7 @@
   var amb = null;
   var voiceEl = null;
   var voiceFileReady = false;
+  var voiceLoading = false;
 
   function noiseBuffer(ctx, sec) {
     var len = Math.floor(ctx.sampleRate * sec);
@@ -563,7 +564,7 @@
     var t = ctx.currentTime;
     var gain = ctx.createGain();
     gain.gain.setValueAtTime(0.0001, t);
-    gain.gain.exponentialRampToValueAtTime(0.5, t + 1.8);
+    gain.gain.exponentialRampToValueAtTime(0.32, t + 1.8);
     gain.connect(master);
 
     // вой ветра
@@ -681,18 +682,27 @@
     startAmbient();
 
     var after = function () { setTimeout(stopAmbient, 1600); };
+    var waited = 0;
 
-    if (voiceEl && voiceFileReady) {
-      try {
-        voiceEl.currentTime = 0;
-        voiceEl.onended = after;
-        var p = voiceEl.play();
-        if (p && p.then) p.catch(function () { speak(messageText(id), after); });
-      } catch (e) { speak(messageText(id), after); }
-      return;
+    function go() {
+      if (voiceFileReady && voiceEl) {
+        try {
+          voiceEl.currentTime = 0;
+          voiceEl.onended = after;
+          var p = voiceEl.play();
+          if (p && p.catch) p.catch(function () { speak(messageText(id), after); });
+          return;
+        } catch (e) {}
+      }
+      speak(messageText(id), after);
     }
 
-    setTimeout(function () { speak(messageText(id), after); }, 400);
+    // если запись ещё грузится — подождём до 1,5 секунды, потом синтезатор
+    (function wait() {
+      if (voiceFileReady || !voiceLoading || waited >= 1500) { go(); return; }
+      waited += 100;
+      setTimeout(wait, 100);
+    })();
   }
 
   function mountVoice() {
@@ -707,19 +717,20 @@
   function loadVoiceFile(id) {
     voiceEl = null;
     voiceFileReady = false;
+    voiceLoading = true;
     var list = ['voice-' + id + '.mp3', 'voice.mp3'];
     var i = 0;
     function next() {
-      if (i >= list.length) { mountVoice(); return; }
+      if (i >= list.length) { voiceLoading = false; mountVoice(); return; }
       var a = new Audio();
       a.preload = 'metadata';
       a.addEventListener('loadedmetadata', function () {
-        voiceEl = a; voiceFileReady = true; mountVoice();
+        voiceEl = a; voiceFileReady = true; voiceLoading = false; mountVoice();
       }, { once: true });
       a.addEventListener('error', function () { next(); }, { once: true });
       a.src = list[i++];
     }
-    try { next(); } catch (e) {}
+    try { next(); } catch (e) { voiceLoading = false; }
   }
 
   /* --------------------------------------------------------------- routing */
