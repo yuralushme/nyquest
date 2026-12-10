@@ -20,89 +20,126 @@
       linear-gradient(180deg,#050915,#0a1029 55%,#050915);
     background-attachment:fixed;
   }
-  .wrap{max-width:520px;margin:0 auto;padding:26px 18px 40px;display:flex;flex-direction:column;gap:16px}
+  .wrap{max-width:520px;margin:0 auto;padding:20px 18px 36px;display:flex;flex-direction:column;gap:11px}
   header{text-align:center}
   h1{
-    font-size:clamp(24px,6.6vw,30px);margin:0 0 8px;letter-spacing:-.02em;
+    font-size:clamp(23px,6.4vw,29px);margin:0 0 7px;letter-spacing:-.02em;
     background:linear-gradient(180deg,#fff8e0,var(--gold) 60%,var(--gold2));
     -webkit-background-clip:text;background-clip:text;color:transparent;
   }
-  .sub{color:var(--muted);font-size:14.5px;line-height:1.5;margin:0}
+  .sub{color:var(--muted);font-size:13px;line-height:1.5;margin:0}
+  .rule{
+    margin-top:9px;font-size:12px;line-height:1.45;color:#ffd9a0;
+    border:1px dashed rgba(246,207,125,.45);border-radius:12px;padding:7px 11px;
+    background:rgba(246,207,125,.07);
+  }
   .badge{
-    display:inline-block;margin-top:10px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;
-    padding:5px 12px;border-radius:99px;border:1px solid var(--line);color:var(--muted);
+    display:inline-block;margin-top:9px;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;
+    padding:4px 11px;border-radius:99px;border:1px solid var(--line);color:var(--muted);
   }
   .badge.on{color:#7ce0a6;border-color:rgba(124,224,166,.45);box-shadow:0 0 18px -6px rgba(124,224,166,.6)}
-  .screen{display:flex;flex-direction:column;gap:14px}
+  .screen{display:flex;flex-direction:column;gap:10px}
   [hidden]{display:none!important}
   .pick{display:flex;flex-direction:column;gap:10px}
   .pick button{
-    display:flex;align-items:center;gap:14px;width:100%;padding:16px 18px;border-radius:18px;
+    display:flex;align-items:center;gap:14px;width:100%;padding:15px 18px;border-radius:18px;
     background:var(--card);border:1px solid var(--line);color:var(--ink);font:inherit;font-size:17px;cursor:pointer;
   }
   .pick button:active{transform:scale(.985)}
   .pick .em{font-size:26px}
-  .people{display:flex;gap:7px;justify-content:center;flex-wrap:wrap}
+
+  .roundbar{text-align:center;font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+  .roundbar b{color:#fff}
+  .phase{text-align:center;font-size:14px;color:var(--ink);min-height:24px}
+  .phase.show{color:#ffe6a8}
+  .people{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
   .chip{
-    font-size:12px;padding:6px 10px;border-radius:99px;border:1px solid var(--line);
-    color:var(--muted);display:inline-flex;align-items:center;gap:5px;
+    font-size:11px;padding:4px 8px;border-radius:99px;border:1px solid var(--line);
+    color:var(--muted);display:inline-flex;align-items:center;gap:4px;
   }
   .chip.here{color:var(--ink);border-color:rgba(255,255,255,.25)}
   .chip.ok{color:#7ce0a6;border-color:rgba(124,224,166,.5)}
-  .chip b{font-weight:700}
-  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
   .sym{
-    aspect-ratio:1;border-radius:20px;border:1px solid transparent;
+    aspect-ratio:1;border-radius:18px;border:1px solid transparent;
+    font-size:40px;line-height:1;cursor:pointer;color:inherit;
+    display:grid;place-items:center;
+    transition:transform .15s,box-shadow .2s,background .25s;
+  }
+  .sym.open{
     background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.03)) padding-box,
                linear-gradient(150deg,rgba(246,207,125,.35),rgba(255,255,255,.08)) border-box;
-    font-size:42px;line-height:1;cursor:pointer;color:inherit;
-    display:grid;place-items:center;transition:transform .12s,box-shadow .2s;
   }
-  .sym:active{transform:scale(.94)}
+  .sym.back{
+    background:linear-gradient(150deg,#16224a,#0c1330);
+    border-color:rgba(246,207,125,.18);
+    font-size:22px;color:rgba(246,207,125,.45);
+    box-shadow:inset 0 0 22px rgba(0,0,0,.6);
+  }
+  .sym.back:active{transform:scale(.94)}
   .sym.on{
     background:linear-gradient(180deg,#ffe6a8,var(--gold) 40%,var(--gold2)) padding-box,
                linear-gradient(150deg,#fff,#e2a63f) border-box;
-    box-shadow:0 12px 34px -14px rgba(246,207,125,.9);
+    box-shadow:0 14px 36px -16px rgba(246,207,125,.9);
+    color:#3d2b08;
   }
-  .status{text-align:center;font-size:15px;color:var(--muted);min-height:44px;line-height:1.45}
+  .status{text-align:center;font-size:14px;color:var(--muted);min-height:38px;line-height:1.45}
   .status b{color:var(--gold)}
+  .status .ok{color:#7ce0a6}
+  .status .bad{color:#ff9b9b}
   .btn{
-    width:100%;min-height:52px;border-radius:17px;border:1px solid var(--line);
-    background:rgba(255,255,255,.055);color:var(--ink);font:inherit;font-size:15.5px;cursor:pointer;
+    width:100%;min-height:52px;border-radius:16px;border:1px solid var(--line);
+    background:rgba(255,255,255,.055);color:var(--ink);font:inherit;font-size:15px;cursor:pointer;
+    transition:transform .12s,opacity .2s,box-shadow .3s;
   }
+  .btn:active{transform:scale(.985)}
+  .btn.primary{
+    background:linear-gradient(180deg,#ffe6a8,var(--gold) 40%,var(--gold2));
+    color:#33230a;border-color:transparent;font-weight:650;
+  }
+  .btn.ready{
+    box-shadow:0 0 0 3px rgba(246,207,125,.25),0 16px 38px -16px rgba(246,207,125,.95);
+    animation:pulse 1.4s ease-in-out infinite;
+  }
+  @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.025)}}
+  .btn[disabled]{opacity:.4;cursor:default;box-shadow:none;animation:none}
   .win{
     position:fixed;inset:0;z-index:20;display:none;place-items:center;padding:20px;
     background:rgba(4,7,16,.88);backdrop-filter:blur(8px);
   }
   .win.on{display:grid}
   .win .box{
-    text-align:center;padding:30px 24px;border-radius:26px;max-width:340px;
+    text-align:center;padding:26px 22px;border-radius:26px;max-width:340px;
     background:linear-gradient(180deg,#101a3d,#0a1128);border:1px solid var(--line);
   }
-  .win .big{font-size:64px;line-height:1}
-  .win h2{margin:10px 0 6px;font-size:24px;color:var(--gold)}
-  .win p{margin:0 0 16px;color:var(--muted);font-size:14.5px}
-  .foot{text-align:center;font-size:11.5px;color:var(--muted);opacity:.7;letter-spacing:.05em}
+  .win .big{font-size:58px;line-height:1}
+  .win h2{margin:10px 0 6px;font-size:22px;color:var(--gold)}
+  .win p{margin:0 0 16px;color:var(--muted);font-size:14px}
+  .foot{text-align:center;font-size:11px;color:var(--muted);opacity:.7;letter-spacing:.05em}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
     <h1>Общий символ</h1>
-    <p class="sub">У каждого свой набор. Ровно один символ есть на всех трёх экранах — найдите его и нажмите одновременно.</p>
+    <p class="sub">Три раунда: 3, 6 и 9 символов. Ровно один символ есть на всех трёх экранах.</p>
+    <div class="rule">Правило: <b>экраны не показываем</b>. Карточка открыта 5 секунд — запомните её, потом обсуждайте словами.</div>
     <div class="badge" id="badge">подключение…</div>
   </header>
 
   <div class="screen" id="pick">
     <div class="pick" id="pickList"></div>
-    <p class="sub" style="text-align:center;font-size:13px">Откройте эту же ссылку на других телефонах с тем же адресом комнаты.</p>
+    <p class="sub" style="text-align:center">Откройте эту же ссылку на других телефонах.</p>
   </div>
 
   <div class="screen" id="game" hidden>
+    <div class="roundbar" id="roundbar"></div>
+    <div class="phase" id="phase">Приготовьтесь…</div>
     <div class="people" id="people"></div>
     <div class="grid" id="grid"></div>
     <div class="status" id="status"></div>
-    <button class="btn" id="again">Другие карточки</button>
+    <button class="btn primary" id="check" disabled>Проверить</button>
   </div>
 
   <div class="foot" id="foot"></div>
@@ -111,9 +148,9 @@
 <div class="win" id="win">
   <div class="box">
     <div class="big" id="winSym">🎄</div>
-    <h2>Нашли!</h2>
-    <p>Общий символ — тот самый. Станция пройдена.</p>
-    <button class="btn" id="winAgain">Ещё раз</button>
+    <h2 id="winTitle">Нашли!</h2>
+    <p id="winText">Общий символ — тот самый.</p>
+    <button class="btn" id="winNext">Следующий раунд</button>
   </div>
 </div>
 
@@ -131,22 +168,33 @@
   var params = new URLSearchParams(location.search);
   var ROOM = (params.get('room') || 'semya').toLowerCase().replace(/[^a-z0-9\-]/g, '') || 'semya';
   var AUTO = params.get('auto') === '1';
+  var WRONG = params.get('wrong') === '1';   // только для автотеста
   var PRESET = params.get('p');
 
   var IDS = ['vika', 'milana', 'marina'];
   var NAMES = { vika: 'Вика', milana: 'Милана', marina: 'Марина' };
   var EMOJI = { vika: '👧', milana: '🧒', marina: '👩' };
+  var SIZES = [3, 6, 9];
+  var HOLD_MS = 5000;
 
   var me = null;
-  var round = 1;
-  var myChoice = null;
+  var round = 0;
+  var picked = null;        // какой символ открыл игрок
+  var checked = false;      // нажал «Проверить»
+  var revealUntil = 0;      // до этого времени карточка открыта
+  var tickTimer = null;
   var peers = {};
   var deck = null;
   var won = false;
+  var failHandled = false;
+  var autoPending = false;
 
   var chan = null, client = null, online = false;
 
   function $(id) { return document.getElementById(id); }
+  function stage() { return round % SIZES.length; }
+  function size() { return SIZES[stage()]; }
+  function showing() { return Date.now() < revealUntil; }
 
   function setBadge(text, on) {
     var b = $('badge');
@@ -154,11 +202,11 @@
     b.className = 'badge' + (on ? ' on' : '');
   }
 
-  /* ---------------- транспорт ---------------- */
+  /* ---------------- связь ---------------- */
 
   function publish() {
     if (!me) return;
-    var msg = { id: me, round: round, choice: myChoice };
+    var msg = { id: me, round: round, pick: picked, checked: checked };
     if (client && client.connected) {
       try { client.publish('nyq/' + ROOM + '/' + me, JSON.stringify(msg)); } catch (e) {}
     }
@@ -170,11 +218,15 @@
     if (msg.id === me) return;
     if (msg.round > round) {
       round = msg.round;
-      myChoice = null;
-      deck = DoblCore.deal(ROOM + '#' + round);
+      picked = null;
+      checked = false;
+      won = false;
+      failHandled = false;
+      deck = DoblCore.deal(ROOM + '#' + round, size());
+      startMemorize();
       publish();
     }
-    peers[msg.id] = { round: msg.round, choice: msg.choice };
+    peers[msg.id] = msg;
     render();
   }
 
@@ -184,27 +236,28 @@
       chan.onmessage = function (e) { handle(e.data); };
     } catch (e) { chan = null; }
 
-    if (typeof mqtt === 'undefined') { setBadge('локально', false); return; }
-
-    try {
-      client = mqtt.connect('wss://broker.hivemq.com:8884/mqtt', {
-        clientId: 'nyq-' + Math.random().toString(16).slice(2, 10),
-        connectTimeout: 6000,
-        reconnectPeriod: 4000,
-        clean: true
-      });
-      client.on('connect', function () {
-        online = true;
-        setBadge('онлайн', true);
-        try { client.subscribe('nyq/' + ROOM + '/+'); } catch (e) {}
-        publish();
-      });
-      client.on('message', function (t, p) {
-        try { handle(JSON.parse(p.toString())); } catch (e) {}
-      });
-      client.on('close', function () { online = false; setBadge('локально', false); });
-      client.on('error', function () { online = false; setBadge('локально', false); });
-    } catch (e) { setBadge('локально', false); }
+    if (typeof mqtt === 'undefined') { setBadge('локально', false); }
+    else {
+      try {
+        client = mqtt.connect('wss://broker.hivemq.com:8884/mqtt', {
+          clientId: 'nyq-' + Math.random().toString(16).slice(2, 10),
+          connectTimeout: 6000,
+          reconnectPeriod: 4000,
+          clean: true
+        });
+        client.on('connect', function () {
+          online = true;
+          setBadge('онлайн', true);
+          try { client.subscribe('nyq/' + ROOM + '/+'); } catch (e) {}
+          publish();
+        });
+        client.on('message', function (t, p) {
+          try { handle(JSON.parse(p.toString())); } catch (e) {}
+        });
+        client.on('close', function () { online = false; setBadge('локально', false); });
+        client.on('error', function () { online = false; setBadge('локально', false); });
+      } catch (e) { setBadge('локально', false); }
+    }
 
     setInterval(publish, 1200);
   }
@@ -213,21 +266,55 @@
 
   function present(id) {
     if (id === me) return true;
-    var p = peers[id];
-    return !!(p && p.round === round);
+    return !!peers[id];
   }
 
-  function choiceOf(id) {
-    if (id === me) return myChoice;
+  function pickOf(id) {
+    if (id === me) return picked;
     var p = peers[id];
-    return (p && p.round === round) ? p.choice : null;
+    return (p && p.round === round) ? p.pick : null;
   }
 
-  function snapshot() {
-    var here = IDS.filter(present);
-    var chosen = IDS.filter(function (id) { return choiceOf(id) != null; });
-    var win = chosen.length === 3 && IDS.every(function (id) { return choiceOf(id) === deck.common; });
-    return { here: here, chosen: chosen, win: win };
+  function checkedOf(id) {
+    if (id === me) return checked;
+    var p = peers[id];
+    return !!(p && p.round === round && p.checked);
+  }
+
+  function allPicked() {
+    return IDS.every(function (id) { return present(id) && pickOf(id) != null; });
+  }
+
+  function allChecked() {
+    return IDS.some(checkedOf);
+  }
+
+  function winNow() {
+    return allPicked() && IDS.every(function (id) { return pickOf(id) === deck.common; });
+  }
+
+  /* ---------------- фаза запоминания ---------------- */
+
+  function startMemorize() {
+    revealUntil = Date.now() + HOLD_MS;
+    if (tickTimer) clearInterval(tickTimer);
+    tickTimer = setInterval(function () {
+      if (Date.now() >= revealUntil) {
+        clearInterval(tickTimer);
+        tickTimer = null;
+      }
+      render();
+    }, 250);
+    render();
+  }
+
+  function restartAfterFail() {
+    picked = null;
+    checked = false;
+    failHandled = false;
+    revealUntil = 0;          // после просмотра карточка снова закрыта
+    publish();
+    render();
   }
 
   /* ---------------- отрисовка ---------------- */
@@ -235,57 +322,95 @@
   function render() {
     if (!me || !deck) return;
 
+    var isShowing = showing();
+
+    $('roundbar').innerHTML = 'Раунд <b>' + (stage() + 1) + '</b> из ' + SIZES.length +
+      ' · <b>' + size() + '</b> символов';
+
+    var left = Math.max(0, Math.ceil((revealUntil - Date.now()) / 1000));
+    $('phase').className = 'phase' + (isShowing ? ' show' : '');
+    $('phase').textContent = isShowing
+      ? '👀 Запоминайте: ' + left
+      : '🎴 Карточки перевёрнуты — обсуждайте';
+
     $('people').innerHTML = IDS.map(function (id) {
-      var here = present(id);
-      var ch = choiceOf(id) != null;
-      var cls = ch ? 'ok' : (here ? 'here' : '');
-      var mark = ch ? '✓' : (here ? '•' : '…');
+      var here = present(id), pk = pickOf(id) != null;
+      var cls = pk ? 'ok' : (here ? 'here' : '');
+      var mark = pk ? '✓' : (here ? '•' : '…');
       return '<span class="chip ' + cls + '">' + EMOJI[id] + ' ' + NAMES[id] + ' <b>' + mark + '</b></span>';
     }).join('');
 
     var card = deck.cards[IDS.indexOf(me)];
     $('grid').innerHTML = card.map(function (i) {
-      return '<button class="sym' + (myChoice === i ? ' on' : '') + '" data-i="' + i + '">' +
-        DoblCore.POOL[i] + '</button>';
+      var open = isShowing || picked === i;
+      return '<button class="sym ' + (open ? 'open' : 'back') + (picked === i ? ' on' : '') +
+        '" data-i="' + i + '">' + (open ? DoblCore.POOL[i] : '❄️') + '</button>';
     }).join('');
 
-    var s = snapshot();
+    var s = { picked: allPicked(), checked: allChecked() };
     var text = '';
 
-    if (s.win) {
-      text = 'Нашли общий символ!';
+    if (s.picked && s.checked && winNow()) {
+      text = '<span class="ok">Нашли общий символ!</span>';
       if (!won) { won = true; showWin(); }
-    } else {
-      if (won) { won = false; hideWin(); }
-      if (s.here.length < 3) {
-        var missing = IDS.filter(function (id) { return !present(id); })
-          .map(function (id) { return NAMES[id]; });
-        text = 'Ждём: <b>' + missing.join(', ') + '</b>';
-      } else if (s.chosen.length < 3) {
-        text = 'Выбрали <b>' + s.chosen.length + ' из 3</b>. Обсудите, какой символ общий.';
-      } else {
-        text = 'Не сошлись. Выберите другой символ — попробуйте ещё раз.';
+    } else if (s.picked && s.checked) {
+      text = '<span class="bad">Не сошлись.</span> Смотрите ещё раз — карточка откроется на 5 секунд.';
+      if (!failHandled) {
+        failHandled = true;
+        startMemorize();
+        setTimeout(restartAfterFail, HOLD_MS + 300);
       }
-      if (myChoice === deck.common) {
-        text += '<br><span style="color:#7ce0a6">✓ Это общий символ — верно</span>';
-      }
+    } else if (isShowing) {
+      text = 'Постарайтесь запомнить, какие символы у вас на карточке.';
+    } else if (!s.picked) {
+      var n = IDS.filter(function (id) { return pickOf(id) != null; }).length;
+      text = picked != null
+        ? 'Ваш символ открыт. Ждём остальных.'
+        : 'Выберите <b>один</b> символ — тот, который, по-вашему, есть у всех. Открыли: ' + n + ' из 3.';
     }
+
     $('status').innerHTML = text;
+
+    var btn = $('check');
+    if (s.picked) {
+      btn.disabled = s.checked;
+      btn.className = 'btn primary' + (s.checked ? '' : ' ready');
+      btn.textContent = s.checked ? 'Проверяем…' : 'Проверить';
+    } else {
+      btn.disabled = true;
+      btn.className = 'btn primary';
+      btn.textContent = 'Проверить';
+    }
 
     autoPlay();
   }
 
   function showWin() {
+    var last = (stage() === SIZES.length - 1);
     $('winSym').textContent = DoblCore.POOL[deck.common];
+    $('winTitle').textContent = last ? 'Станция пройдена!' : ('Раунд ' + (stage() + 1) + ' пройден');
+    $('winText').textContent = last
+      ? 'Три раунда позади — вы справились втроём.'
+      : 'Дальше сложнее: ' + SIZES[stage() + 1] + ' символов.';
+    $('winNext').textContent = last ? 'Ещё раз' : 'Следующий раунд';
     $('win').classList.add('on');
+    if (AUTO && !last) setTimeout(nextRound, 700);
   }
+
   function hideWin() { $('win').classList.remove('on'); }
 
   /* ---------------- действия ---------------- */
 
-  function choose(i) {
-    if (myChoice === i) return;
-    myChoice = i;
+  function pick(i) {
+    if (showing() || picked != null || allPicked()) return;
+    picked = i;
+    publish();
+    render();
+  }
+
+  function pressCheck() {
+    if (!allPicked() || checked) return;
+    checked = true;
     publish();
     render();
   }
@@ -293,29 +418,45 @@
   function pickPlayer(id) {
     if (IDS.indexOf(id) < 0) return;
     me = id;
-    deck = DoblCore.deal(ROOM + '#' + round);
     $('pick').hidden = true;
     $('game').hidden = false;
+    picked = null;
+    checked = false;
+    deck = DoblCore.deal(ROOM + '#' + round, size());
     publish();
-    render();
+    startMemorize();
   }
 
   function nextRound() {
     round += 1;
-    myChoice = null;
-    won = false;
     hideWin();
-    deck = DoblCore.deal(ROOM + '#' + round);
+    picked = null;
+    checked = false;
+    won = false;
+    failHandled = false;
+    deck = DoblCore.deal(ROOM + '#' + round, size());
     publish();
-    render();
+    startMemorize();
   }
 
   function autoPlay() {
-    if (!AUTO || !deck) return;
-    var s = snapshot();
-    if (s.win) return;
-    if (s.here.length === 3 && myChoice == null) {
-      setTimeout(function () { choose(deck.common); }, 350);
+    if (!AUTO || !deck || autoPending || showing()) return;
+    if (allPicked() && allChecked()) return;
+    if (allPicked()) {
+      autoPending = true;
+      setTimeout(function () { autoPending = false; pressCheck(); }, 300);
+      return;
+    }
+    if (picked == null) {
+      autoPending = true;
+      var card = deck.cards[IDS.indexOf(me)];
+      var target = deck.common;
+      if (WRONG) {
+        for (var k = 0; k < card.length; k++) {
+          if (card[k] !== deck.common) { target = card[k]; break; }
+        }
+      }
+      setTimeout(function () { autoPending = false; pick(target); }, 250);
     }
   }
 
@@ -332,11 +473,11 @@
 
   $('grid').addEventListener('click', function (e) {
     var b = e.target.closest('[data-i]');
-    if (b) choose(parseInt(b.getAttribute('data-i'), 10));
+    if (b) pick(parseInt(b.getAttribute('data-i'), 10));
   });
 
-  $('again').addEventListener('click', nextRound);
-  $('winAgain').addEventListener('click', nextRound);
+  $('check').addEventListener('click', pressCheck);
+  $('winNext').addEventListener('click', nextRound);
 
   $('foot').textContent = 'Комната: ' + ROOM;
 
