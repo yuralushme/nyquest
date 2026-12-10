@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#050915">
+<title>Общий символ — мини-игра</title>
+<style>
+  :root{
+    --ink:#eaf0ff; --muted:#93a2c9; --gold:#f6cf7d; --gold2:#e2a63f;
+    --card:rgba(255,255,255,.055); --line:rgba(255,255,255,.12);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{
+    margin:0;min-height:100dvh;color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+    background:
+      radial-gradient(1100px 700px at 80% -10%, rgba(62,96,196,.5), transparent 60%),
+      radial-gradient(900px 650px at 0% 105%, rgba(118,58,168,.32), transparent 55%),
+      linear-gradient(180deg,#050915,#0a1029 55%,#050915);
+    background-attachment:fixed;
+  }
+  .wrap{max-width:520px;margin:0 auto;padding:26px 18px 40px;display:flex;flex-direction:column;gap:16px}
+  header{text-align:center}
+  h1{
+    font-size:clamp(24px,6.6vw,30px);margin:0 0 8px;letter-spacing:-.02em;
+    background:linear-gradient(180deg,#fff8e0,var(--gold) 60%,var(--gold2));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .sub{color:var(--muted);font-size:14.5px;line-height:1.5;margin:0}
+  .badge{
+    display:inline-block;margin-top:10px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;
+    padding:5px 12px;border-radius:99px;border:1px solid var(--line);color:var(--muted);
+  }
+  .badge.on{color:#7ce0a6;border-color:rgba(124,224,166,.45);box-shadow:0 0 18px -6px rgba(124,224,166,.6)}
+  .screen{display:flex;flex-direction:column;gap:14px}
+  [hidden]{display:none!important}
+  .pick{display:flex;flex-direction:column;gap:10px}
+  .pick button{
+    display:flex;align-items:center;gap:14px;width:100%;padding:16px 18px;border-radius:18px;
+    background:var(--card);border:1px solid var(--line);color:var(--ink);font:inherit;font-size:17px;cursor:pointer;
+  }
+  .pick button:active{transform:scale(.985)}
+  .pick .em{font-size:26px}
+  .people{display:flex;gap:7px;justify-content:center;flex-wrap:wrap}
+  .chip{
+    font-size:12px;padding:6px 10px;border-radius:99px;border:1px solid var(--line);
+    color:var(--muted);display:inline-flex;align-items:center;gap:5px;
+  }
+  .chip.here{color:var(--ink);border-color:rgba(255,255,255,.25)}
+  .chip.ok{color:#7ce0a6;border-color:rgba(124,224,166,.5)}
+  .chip b{font-weight:700}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .sym{
+    aspect-ratio:1;border-radius:20px;border:1px solid transparent;
+    background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.03)) padding-box,
+               linear-gradient(150deg,rgba(246,207,125,.35),rgba(255,255,255,.08)) border-box;
+    font-size:42px;line-height:1;cursor:pointer;color:inherit;
+    display:grid;place-items:center;transition:transform .12s,box-shadow .2s;
+  }
+  .sym:active{transform:scale(.94)}
+  .sym.on{
+    background:linear-gradient(180deg,#ffe6a8,var(--gold) 40%,var(--gold2)) padding-box,
+               linear-gradient(150deg,#fff,#e2a63f) border-box;
+    box-shadow:0 12px 34px -14px rgba(246,207,125,.9);
+  }
+  .status{text-align:center;font-size:15px;color:var(--muted);min-height:44px;line-height:1.45}
+  .status b{color:var(--gold)}
+  .btn{
+    width:100%;min-height:52px;border-radius:17px;border:1px solid var(--line);
+    background:rgba(255,255,255,.055);color:var(--ink);font:inherit;font-size:15.5px;cursor:pointer;
+  }
+  .win{
+    position:fixed;inset:0;z-index:20;display:none;place-items:center;padding:20px;
+    background:rgba(4,7,16,.88);backdrop-filter:blur(8px);
+  }
+  .win.on{display:grid}
+  .win .box{
+    text-align:center;padding:30px 24px;border-radius:26px;max-width:340px;
+    background:linear-gradient(180deg,#101a3d,#0a1128);border:1px solid var(--line);
+  }
+  .win .big{font-size:64px;line-height:1}
+  .win h2{margin:10px 0 6px;font-size:24px;color:var(--gold)}
+  .win p{margin:0 0 16px;color:var(--muted);font-size:14.5px}
+  .foot{text-align:center;font-size:11.5px;color:var(--muted);opacity:.7;letter-spacing:.05em}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Общий символ</h1>
+    <p class="sub">У каждого свой набор. Ровно один символ есть на всех трёх экранах — найдите его и нажмите одновременно.</p>
+    <div class="badge" id="badge">подключение…</div>
+  </header>
+
+  <div class="screen" id="pick">
+    <div class="pick" id="pickList"></div>
+    <p class="sub" style="text-align:center;font-size:13px">Откройте эту же ссылку на других телефонах с тем же адресом комнаты.</p>
+  </div>
+
+  <div class="screen" id="game" hidden>
+    <div class="people" id="people"></div>
+    <div class="grid" id="grid"></div>
+    <div class="status" id="status"></div>
+    <button class="btn" id="again">Другие карточки</button>
+  </div>
+
+  <div class="foot" id="foot"></div>
+</div>
+
+<div class="win" id="win">
+  <div class="box">
+    <div class="big" id="winSym">🎄</div>
+    <h2>Нашли!</h2>
+    <p>Общий символ — тот самый. Станция пройдена.</p>
+    <button class="btn" id="winAgain">Ещё раз</button>
+  </div>
+</div>
+
+<script src="dobl-core.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<script>
+  if (typeof mqtt === 'undefined') {
+    document.write('<script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"><\/script>');
+  }
+</script>
+<script>
+(function () {
+  'use strict';
+
+  var params = new URLSearchParams(location.search);
+  var ROOM = (params.get('room') || 'semya').toLowerCase().replace(/[^a-z0-9\-]/g, '') || 'semya';
+  var AUTO = params.get('auto') === '1';
+  var PRESET = params.get('p');
+
+  var IDS = ['vika', 'milana', 'marina'];
+  var NAMES = { vika: 'Вика', milana: 'Милана', marina: 'Марина' };
+  var EMOJI = { vika: '👧', milana: '🧒', marina: '👩' };
+
+  var me = null;
+  var round = 1;
+  var myChoice = null;
+  var peers = {};
+  var deck = null;
+  var won = false;
+
+  var chan = null, client = null, online = false;
+
+  function $(id) { return document.getElementById(id); }
+
+  function setBadge(text, on) {
+    var b = $('badge');
+    b.textContent = text;
+    b.className = 'badge' + (on ? ' on' : '');
+  }
+
+  /* ---------------- транспорт ---------------- */
+
+  function publish() {
+    if (!me) return;
+    var msg = { id: me, round: round, choice: myChoice };
+    if (client && client.connected) {
+      try { client.publish('nyq/' + ROOM + '/' + me, JSON.stringify(msg)); } catch (e) {}
+    }
+    if (chan) { try { chan.postMessage(msg); } catch (e) {} }
+  }
+
+  function handle(msg) {
+    if (!msg || !msg.id || IDS.indexOf(msg.id) < 0) return;
+    if (msg.id === me) return;
+    if (msg.round > round) {
+      round = msg.round;
+      myChoice = null;
+      deck = DoblCore.deal(ROOM + '#' + round);
+      publish();
+    }
+    peers[msg.id] = { round: msg.round, choice: msg.choice };
+    render();
+  }
+
+  function initTransport() {
+    try {
+      chan = new BroadcastChannel('nyq-' + ROOM);
+      chan.onmessage = function (e) { handle(e.data); };
+    } catch (e) { chan = null; }
+
+    if (typeof mqtt === 'undefined') { setBadge('локально', false); return; }
+
+    try {
+      client = mqtt.connect('wss://broker.hivemq.com:8884/mqtt', {
+        clientId: 'nyq-' + Math.random().toString(16).slice(2, 10),
+        connectTimeout: 6000,
+        reconnectPeriod: 4000,
+        clean: true
+      });
+      client.on('connect', function () {
+        online = true;
+        setBadge('онлайн', true);
+        try { client.subscribe('nyq/' + ROOM + '/+'); } catch (e) {}
+        publish();
+      });
+      client.on('message', function (t, p) {
+        try { handle(JSON.parse(p.toString())); } catch (e) {}
+      });
+      client.on('close', function () { online = false; setBadge('локально', false); });
+      client.on('error', function () { online = false; setBadge('локально', false); });
+    } catch (e) { setBadge('локально', false); }
+
+    setInterval(publish, 1200);
+  }
+
+  /* ---------------- состояние ---------------- */
+
+  function present(id) {
+    if (id === me) return true;
+    var p = peers[id];
+    return !!(p && p.round === round);
+  }
+
+  function choiceOf(id) {
+    if (id === me) return myChoice;
+    var p = peers[id];
+    return (p && p.round === round) ? p.choice : null;
+  }
+
+  function snapshot() {
+    var here = IDS.filter(present);
+    var chosen = IDS.filter(function (id) { return choiceOf(id) != null; });
+    var win = chosen.length === 3 && IDS.every(function (id) { return choiceOf(id) === deck.common; });
+    return { here: here, chosen: chosen, win: win };
+  }
+
+  /* ---------------- отрисовка ---------------- */
+
+  function render() {
+    if (!me || !deck) return;
+
+    $('people').innerHTML = IDS.map(function (id) {
+      var here = present(id);
+      var ch = choiceOf(id) != null;
+      var cls = ch ? 'ok' : (here ? 'here' : '');
+      var mark = ch ? '✓' : (here ? '•' : '…');
+      return '<span class="chip ' + cls + '">' + EMOJI[id] + ' ' + NAMES[id] + ' <b>' + mark + '</b></span>';
+    }).join('');
+
+    var card = deck.cards[IDS.indexOf(me)];
+    $('grid').innerHTML = card.map(function (i) {
+      return '<button class="sym' + (myChoice === i ? ' on' : '') + '" data-i="' + i + '">' +
+        DoblCore.POOL[i] + '</button>';
+    }).join('');
+
+    var s = snapshot();
+    var text = '';
+
+    if (s.win) {
+      text = 'Нашли общий символ!';
+      if (!won) { won = true; showWin(); }
+    } else {
+      if (won) { won = false; hideWin(); }
+      if (s.here.length < 3) {
+        var missing = IDS.filter(function (id) { return !present(id); })
+          .map(function (id) { return NAMES[id]; });
+        text = 'Ждём: <b>' + missing.join(', ') + '</b>';
+      } else if (s.chosen.length < 3) {
+        text = 'Выбрали <b>' + s.chosen.length + ' из 3</b>. Обсудите, какой символ общий.';
+      } else {
+        text = 'Не сошлись. Выберите другой символ — попробуйте ещё раз.';
+      }
+      if (myChoice === deck.common) {
+        text += '<br><span style="color:#7ce0a6">✓ Это общий символ — верно</span>';
+      }
+    }
+    $('status').innerHTML = text;
+
+    autoPlay();
+  }
+
+  function showWin() {
+    $('winSym').textContent = DoblCore.POOL[deck.common];
+    $('win').classList.add('on');
+  }
+  function hideWin() { $('win').classList.remove('on'); }
+
+  /* ---------------- действия ---------------- */
+
+  function choose(i) {
+    if (myChoice === i) return;
+    myChoice = i;
+    publish();
+    render();
+  }
+
+  function pickPlayer(id) {
+    if (IDS.indexOf(id) < 0) return;
+    me = id;
+    deck = DoblCore.deal(ROOM + '#' + round);
+    $('pick').hidden = true;
+    $('game').hidden = false;
+    publish();
+    render();
+  }
+
+  function nextRound() {
+    round += 1;
+    myChoice = null;
+    won = false;
+    hideWin();
+    deck = DoblCore.deal(ROOM + '#' + round);
+    publish();
+    render();
+  }
+
+  function autoPlay() {
+    if (!AUTO || !deck) return;
+    var s = snapshot();
+    if (s.win) return;
+    if (s.here.length === 3 && myChoice == null) {
+      setTimeout(function () { choose(deck.common); }, 350);
+    }
+  }
+
+  /* ---------------- события ---------------- */
+
+  $('pickList').innerHTML = IDS.map(function (id) {
+    return '<button data-p="' + id + '"><span class="em">' + EMOJI[id] + '</span>' + NAMES[id] + '</button>';
+  }).join('');
+
+  $('pickList').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-p]');
+    if (b) pickPlayer(b.getAttribute('data-p'));
+  });
+
+  $('grid').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-i]');
+    if (b) choose(parseInt(b.getAttribute('data-i'), 10));
+  });
+
+  $('again').addEventListener('click', nextRound);
+  $('winAgain').addEventListener('click', nextRound);
+
+  $('foot').textContent = 'Комната: ' + ROOM;
+
+  initTransport();
+  if (PRESET && IDS.indexOf(PRESET) >= 0) pickPlayer(PRESET);
+})();
+</script>
+</body>
+</html>
