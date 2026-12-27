@@ -142,6 +142,12 @@
     <button class="btn primary" id="check" disabled>Проверить</button>
   </div>
 
+  <div class="screen" id="host" hidden>
+    <div class="roundbar" id="hostRound"></div>
+    <div class="status" id="hostStatus"></div>
+    <div class="people" id="hostPeople"></div>
+  </div>
+
   <div class="foot" id="foot"></div>
 </div>
 
@@ -170,15 +176,20 @@
   var AUTO = params.get('auto') === '1';
   var WRONG = params.get('wrong') === '1';   // только для автотеста
   var PRESET = params.get('p');
+  var HOST = params.get('host') === '1';
 
   var IDS = ['vika', 'milana', 'marina'];
   var NAMES = { vika: 'Вика', milana: 'Милана', marina: 'Марина' };
   var EMOJI = { vika: '👧', milana: '🧒', marina: '👩' };
   var SIZES = [3, 6, 9];
   var HOLD_MS = 5000;
+  var IS_HOST = HOST && !!PRESET && IDS.indexOf(PRESET) < 0;
+  var hostDone = false;
+  var hostNotified = false;
 
   var me = null;
   var round = 0;
+  var attempt = 0;          // номер неудачной попытки в текущем раунде
   var picked = null;        // какой символ открыл игрок
   var checked = false;      // нажал «Проверить»
   var revealUntil = 0;      // до этого времени карточка открыта
@@ -195,6 +206,14 @@
   function stage() { return round % SIZES.length; }
   function size() { return SIZES[stage()]; }
   function showing() { return Date.now() < revealUntil; }
+  function holdMs() { return HOLD_MS + attempt * 1000; }
+
+  function symWord(n) {
+    var a = n % 10, b = n % 100;
+    if (a === 1 && b !== 11) return 'символ';
+    if (a >= 2 && a <= 4 && (b < 12 || b > 14)) return 'символа';
+    return 'символов';
+  }
 
   function setBadge(text, on) {
     var b = $('badge');
@@ -205,8 +224,11 @@
   /* ---------------- связь ---------------- */
 
   function publish() {
-    if (!me) return;
-    var msg = { id: me, round: round, pick: picked, checked: checked };
+    if (!me || IS_HOST) return;
+    var msg = {
+      id: me, round: round, attempt: attempt, pick: picked, checked: checked,
+      done: !!(won && stage() === SIZES.length - 1)
+    };
     if (client && client.connected) {
       try { client.publish('nyq/' + ROOM + '/' + me, JSON.stringify(msg)); } catch (e) {}
     }
@@ -218,16 +240,27 @@
     if (msg.id === me) return;
     if (msg.round > round) {
       round = msg.round;
+      attempt = msg.attempt || 0;
       picked = null;
       checked = false;
       won = false;
       failHandled = false;
-      deck = DoblCore.deal(ROOM + '#' + round, size());
-      startMemorize();
-      publish();
+      hideWin();
+      if (!IS_HOST) {
+        deck = DoblCore.deal(ROOM + '#' + round, size());
+        startMemorize();
+        publish();
+      }
+    } else if (msg.round === round && (msg.attempt || 0) > attempt) {
+      attempt = msg.attempt;
     }
     peers[msg.id] = msg;
-    render();
+    if (IS_HOST) {
+      if (msg.done) hostDone = true;
+      renderHost();
+    } else {
+      render();
+    }
   }
 
   function initTransport() {
@@ -289,14 +322,26 @@
     return IDS.some(checkedOf);
   }
 
+  function enoughPlayers() {
+    return IDS.every(function (id) { return present(id); });
+  }
+
+  function readyToCheck() {
+    if (picked == null) return false;
+    if (!enoughPlayers()) return true;   // одиночная проверка
+    return allPicked();
+  }
+
   function winNow() {
-    return allPicked() && IDS.every(function (id) { return pickOf(id) === deck.common; });
+    if (!readyToCheck()) return false;
+    if (!enoughPlayers()) return picked === deck.common;
+    return IDS.every(function (id) { return pickOf(id) === deck.common; });
   }
 
   /* ---------------- фаза запоминания ---------------- */
 
   function startMemorize() {
-    revealUntil = Date.now() + HOLD_MS;
+    revealUntil = Date.now() + holdMs();
     if (tickTimer) clearInterval(tickTimer);
     tickTimer = setInterval(function () {
       if (Date.now() >= revealUntil) {
@@ -325,7 +370,8 @@
     var isShowing = showing();
 
     $('roundbar').innerHTML = 'Раунд <b>' + (stage() + 1) + '</b> из ' + SIZES.length +
-      ' · <b>' + size() + '</b> символов';
+      ' · <b>' + size() + '</b> ' + symWord(size()) +
+      (attempt ? ' · попытка <b>' + (attempt + 1) + '</b>' : '');
 
     var left = Math.max(0, Math.ceil((revealUntil - Date.now()) / 1000));
     $('phase').className = 'phase' + (isShowing ? ' show' : '');
@@ -347,35 +393,45 @@
         '" data-i="' + i + '">' + (open ? DoblCore.POOL[i] : '❄️') + '</button>';
     }).join('');
 
-    var s = { picked: allPicked(), checked: allChecked() };
+    var ready = readyToCheck();
+    var checkedNow = allChecked();
     var text = '';
 
-    if (s.picked && s.checked && winNow()) {
+    if (ready && checkedNow && winNow()) {
       text = '<span class="ok">Нашли общий символ!</span>';
-      if (!won) { won = true; showWin(); }
-    } else if (s.picked && s.checked) {
-      text = '<span class="bad">Не сошлись.</span> Смотрите ещё раз — карточка откроется на 5 секунд.';
+      if (!won) { won = true; showWin(); publish(); }
+    } else if (ready && checkedNow) {
       if (!failHandled) {
         failHandled = true;
+        attempt += 1;
+        publish();
         startMemorize();
-        setTimeout(restartAfterFail, HOLD_MS + 300);
+        setTimeout(restartAfterFail, holdMs() + 300);
       }
+      text = '<span class="bad">Не сошлись.</span> Смотрите ещё раз: <b>' +
+        Math.round(holdMs() / 1000) + '</b> секунд на запоминание.';
     } else if (isShowing) {
       text = 'Постарайтесь запомнить, какие символы у вас на карточке.';
-    } else if (!s.picked) {
+    } else if (!ready) {
       var n = IDS.filter(function (id) { return pickOf(id) != null; }).length;
       text = picked != null
         ? 'Ваш символ открыт. Ждём остальных.'
         : 'Выберите <b>один</b> символ — тот, который, по-вашему, есть у всех. Открыли: ' + n + ' из 3.';
+    } else {
+      text = enoughPlayers()
+        ? 'Все открыли по символу — нажмите «Проверить».'
+        : 'Символ открыт. Нажмите «Проверить».';
     }
+
+    if (won && !(ready && checkedNow && winNow())) { won = false; hideWin(); }
 
     $('status').innerHTML = text;
 
     var btn = $('check');
-    if (s.picked) {
-      btn.disabled = s.checked;
-      btn.className = 'btn primary' + (s.checked ? '' : ' ready');
-      btn.textContent = s.checked ? 'Проверяем…' : 'Проверить';
+    if (ready) {
+      btn.disabled = checkedNow;
+      btn.className = 'btn primary' + (checkedNow ? '' : ' ready');
+      btn.textContent = checkedNow ? 'Проверяем…' : 'Проверить';
     } else {
       btn.disabled = true;
       btn.className = 'btn primary';
@@ -390,26 +446,65 @@
     $('winSym').textContent = DoblCore.POOL[deck.common];
     $('winTitle').textContent = last ? 'Станция пройдена!' : ('Раунд ' + (stage() + 1) + ' пройден');
     $('winText').textContent = last
-      ? 'Три раунда позади — вы справились втроём.'
+      ? (enoughPlayers() ? 'Три раунда позади — вы справились втроём.' : 'Три раунда позади — вы справились!')
       : 'Дальше сложнее: ' + SIZES[stage() + 1] + ' символов.';
-    $('winNext').textContent = last ? 'Ещё раз' : 'Следующий раунд';
+    $('winNext').textContent = last
+      ? ((window.parent && window.parent !== window) ? 'Получить букву →' : 'Ещё раз')
+      : 'Следующий раунд';
     $('win').classList.add('on');
     if (AUTO && !last) setTimeout(nextRound, 700);
   }
 
   function hideWin() { $('win').classList.remove('on'); }
 
+  /* ---------------- экран ведущей ---------------- */
+
+  function renderHost() {
+    var rb = $('hostRound');
+    if (!rb) return;
+    rb.innerHTML = 'Раунд <b>' + (stage() + 1) + '</b> из ' + SIZES.length +
+      ' · <b>' + size() + '</b> ' + symWord(size()) +
+      (attempt ? ' · попытка <b>' + (attempt + 1) + '</b>' : '');
+
+    var status = $('hostStatus');
+    if (hostDone) {
+      status.innerHTML = '<span class="ok">Станция пройдена!</span> Возвращаемся в квест…';
+    } else if (!enoughPlayers()) {
+      var cnt = IDS.filter(function (id) { return present(id); }).length;
+      status.innerHTML = 'Ты — добрая фея. Ждём игроков: ' + cnt + ' из ' + IDS.length + '.';
+    } else {
+      status.innerHTML = 'Ты — добрая фея. Следи за временем: ' +
+        Math.round(holdMs() / 1000) + ' секунд на запоминание.';
+    }
+
+    $('hostPeople').innerHTML = IDS.map(function (id) {
+      var here = present(id), pk = pickOf(id) != null;
+      var cls = pk ? 'ok' : (here ? 'here' : '');
+      var mark = pk ? '✓' : (here ? '•' : '…');
+      return '<span class="chip ' + cls + '">' + EMOJI[id] + ' ' + NAMES[id] + ' <b>' + mark + '</b></span>';
+    }).join('');
+
+    if (hostDone && !hostNotified) {
+      hostNotified = true;
+      setTimeout(function () {
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({ type: 'dobl-done', player: me, room: ROOM }, '*');
+        }
+      }, 900);
+    }
+  }
+
   /* ---------------- действия ---------------- */
 
   function pick(i) {
-    if (showing() || picked != null || allPicked()) return;
+    if (showing() || picked != null) return;
     picked = i;
     publish();
     render();
   }
 
   function pressCheck() {
-    if (!allPicked() || checked) return;
+    if (!readyToCheck() || checked) return;
     checked = true;
     publish();
     render();
@@ -422,6 +517,7 @@
     $('game').hidden = false;
     picked = null;
     checked = false;
+    attempt = 0;
     deck = DoblCore.deal(ROOM + '#' + round, size());
     publish();
     startMemorize();
@@ -429,6 +525,7 @@
 
   function nextRound() {
     round += 1;
+    attempt = 0;
     hideWin();
     picked = null;
     checked = false;
@@ -441,8 +538,8 @@
 
   function autoPlay() {
     if (!AUTO || !deck || autoPending || showing()) return;
-    if (allPicked() && allChecked()) return;
-    if (allPicked()) {
+    if (readyToCheck() && allChecked()) return;
+    if (readyToCheck()) {
       autoPending = true;
       setTimeout(function () { autoPending = false; pressCheck(); }, 300);
       return;
@@ -477,12 +574,31 @@
   });
 
   $('check').addEventListener('click', pressCheck);
-  $('winNext').addEventListener('click', nextRound);
+  $('winNext').addEventListener('click', function () {
+    var last = (stage() === SIZES.length - 1);
+    if (last && window.parent && window.parent !== window) {
+      window.parent.postMessage({ type: 'dobl-done', player: me, room: ROOM }, '*');
+    } else {
+      nextRound();
+    }
+  });
 
   $('foot').textContent = 'Комната: ' + ROOM;
 
+  if (IS_HOST) {
+    me = PRESET;
+    $('pick').hidden = true;
+    $('game').hidden = true;
+    $('host').hidden = false;
+    $('foot').textContent = 'Комната: ' + ROOM + ' · ведущая';
+  }
+
   initTransport();
-  if (PRESET && IDS.indexOf(PRESET) >= 0) pickPlayer(PRESET);
+  if (IS_HOST) {
+    renderHost();
+  } else if (PRESET && IDS.indexOf(PRESET) >= 0) {
+    pickPlayer(PRESET);
+  }
 })();
 </script>
 </body>

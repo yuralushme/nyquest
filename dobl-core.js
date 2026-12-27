@@ -6,9 +6,16 @@
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
-  var POOL = ['🎄', '🎅', '⛄', '🎁', '🔔', '⭐', '❄️', '🕯️', '🧦', '🍊',
-              '🦌', '🧸', '🥂', '🎊', '🛷', '🎈', '🍪', '🔮'];
-  var CARD_SIZE = 6;
+  var POOL = [
+    '🎄', '🎅', '⛄', '🎁', '🔔', '⭐', '❄️', '🕯️', '🧦', '🍊',
+    '🦌', '🧸', '🥂', '🎊', '🛷', '🎈', '🍪', '🔮', '🧣', '🧤',
+    '🍬', '🍭', '🎉', '✨', '🎶', '🥳', '🎀', '🍫', '🥛', '🌟'
+  ];
+
+  // Максимум: на трёх карточках ровно один общий символ,
+  // остальные должны быть разными. В пуле 30 символов:
+  // floor((30 - 1) / 3) + 1 = 10 символов на карточке.
+  var MAX_SIZE = Math.floor((POOL.length - 1) / 3) + 1;
 
   function hash(s) {
     var h = 2166136261;
@@ -38,9 +45,11 @@
   }
 
   // Три карточки, у которых ровно один общий символ.
-  // Одинаковый seedText => одинаковые карточки на всех устройствах.
-  function deal(seedText) {
+  // Одинаковый seedText + size => одинаковые карточки на всех устройствах.
+  function deal(seedText, size) {
+    var n = Math.max(2, Math.min(MAX_SIZE, Math.floor(Number(size) || 6)));
     var rnd = mulberry32(hash(String(seedText)));
+
     var idx = POOL.map(function (_, i) { return i; });
     shuffle(idx, rnd);
 
@@ -50,12 +59,12 @@
 
     for (var c = 0; c < 3; c++) {
       var card = [common];
-      while (card.length < CARD_SIZE && used < idx.length) card.push(idx[used++]);
+      while (card.length < n && used < idx.length) card.push(idx[used++]);
       shuffle(card, rnd);
       cards.push(card);
     }
 
-    return { cards: cards, common: common, pool: POOL, size: CARD_SIZE };
+    return { cards: cards, common: common, pool: POOL, size: n };
   }
 
   function commonOf(cards) {
@@ -64,5 +73,10 @@
     });
   }
 
-  return { deal: deal, commonOf: commonOf, POOL: POOL, CARD_SIZE: CARD_SIZE };
+  return {
+    deal: deal,
+    commonOf: commonOf,
+    POOL: POOL,
+    MAX_SIZE: MAX_SIZE
+  };
 });

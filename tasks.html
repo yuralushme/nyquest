@@ -73,7 +73,7 @@
 <body>
 <div class="head">
   <h1>Все задания квеста</h1>
-  <p class="lead">9 станций × 3 игрока = 27 заданий. Ответы и подсказки показаны — это страница для проверки, детям её не показывайте.</p>
+  <p class="lead">11 станций: 10 с заданиями × 3 игрока + 2 дополнительных вопроса + общая игра «Общий символ». Ответы и подсказки показаны — это страница для проверки, детям её не показывайте.</p>
   <div class="codes">
     <b>Как пройти целиком без наклеек:</b> откройте игру → выберите имя → на каждой станции жмите
     «Ввести код вручную» и вводите по порядку:
@@ -98,22 +98,40 @@
   }
 
   var html = Q.stations.map(function (st, i) {
-    var variants = order.map(function (id) {
-      var p = Q.players[id];
-      var v = (st.variants || {})[id] || {};
-      var t = v.task || {};
-      return '<article class="v ' + id + '">' +
-        '<div class="who">' + esc(p.name) + ' · ' + esc(p.role) + '</div>' +
-        '<p class="riddle">' + esc(v.riddle) + '</p>' +
-        '<div class="task"><b>Задание</b>' + esc(t.q) + '</div>' +
-        '<div class="ans">Ответ: <b>' + esc((t.a || [])[0] || '—') + '</b></div>' +
-        (t.hint ? '<div class="hint">Подсказка: ' + esc(t.hint) + '</div>' : '') +
+    var variants;
+    if (st.kind === 'dobl') {
+      variants = '<article class="v" style="grid-column:1/-1">' +
+        '<div class="who">Общая игра</div>' +
+        '<p class="riddle">' + esc(st.story || '') + '</p>' +
+        '<div class="task"><b>Игра</b>' + esc((st.dobl && st.dobl.text) || '') + '</div>' +
+        '<div class="hint">Ведущая-фея: ' + esc((st.dobl && st.dobl.host) || '') + '</div>' +
         '</article>';
-    }).join('');
+    } else {
+      variants = order.map(function (id) {
+        var p = Q.players[id];
+        var v = (st.variants || {})[id] || {};
+        var t = v.task || {};
+        var ex = v.extraTask || {};
+        return '<article class="v ' + id + '">' +
+          '<div class="who">' + esc(p.name) + ' · ' + esc(p.role) + '</div>' +
+          '<p class="riddle">' + esc(v.riddle) + '</p>' +
+          '<div class="task"><b>Задание</b>' + esc(t.q) + '</div>' +
+          '<div class="ans">Ответ: <b>' + esc((t.a || [])[0] || '—') + '</b></div>' +
+          (t.hint ? '<div class="hint">Подсказка: ' + esc(t.hint) + '</div>' : '') +
+          (ex.q
+            ? '<div class="task"><b>Доп. задание' + (ex.title ? ' · ' + esc(ex.title) : '') + '</b>' + esc(ex.q) + '</div>' +
+              '<div class="ans">Ответ: <b>' + esc((ex.a || [])[0] || '—') + '</b></div>' +
+              (ex.hint ? '<div class="hint">Подсказка: ' + esc(ex.hint) + '</div>' : '')
+            : '') +
+          '</article>';
+      }).join('');
+    }
 
     var mission = st.physical
       ? '<div class="mission"><b>' + esc(st.physical.icon || '') + ' ' + esc(st.physical.title) + '</b>' +
-        esc(st.physical.text) + '</div>'
+        esc(st.physical.text) +
+        (st.physical.timer ? '<div class="hint">Таймер эстафеты: ' + Math.round(st.physical.timer / 60) + ' минут</div>' : '') +
+        '</div>'
       : '';
 
     return '<section class="station">' +

@@ -108,6 +108,17 @@
     font-size:11px;letter-spacing:.2em;text-transform:uppercase;
     color:var(--gold);margin-bottom:12px;font-weight:700;
   }
+  .card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+  .card-head .kicker{margin-bottom:0}
+  .speak{
+    flex:0 0 auto;width:42px;height:42px;border-radius:50%;
+    border:1px solid rgba(246,207,125,.35);background:rgba(246,207,125,.10);
+    color:var(--gold);font-size:17px;cursor:pointer;
+    display:grid;place-items:center;
+    transition:transform .12s,background .2s,box-shadow .2s;
+  }
+  .speak:active{transform:scale(.92)}
+  .speak.on{background:rgba(246,207,125,.3);box-shadow:0 0 0 4px rgba(246,207,125,.12)}
 
   /* ---------- карточки ---------- */
   .card{
@@ -120,6 +131,10 @@
     box-shadow:0 34px 70px -40px rgba(0,0,0,.95), inset 0 1px 0 rgba(255,255,255,.09);
   }
   .riddle{font-size:18.5px;line-height:1.6;white-space:pre-line;text-wrap:pretty}
+  .story{
+    font-size:13.5px;line-height:1.5;color:#c9b98a;font-style:italic;
+    margin:0 0 12px;padding-left:11px;border-left:2px solid rgba(246,207,125,.35);
+  }
 
   /* ---------- кнопки ---------- */
   .btn{
@@ -147,6 +162,18 @@
     border-color:var(--line);color:#dfe6fa;
     min-height:50px;font-size:15.5px;font-weight:550;
     backdrop-filter:blur(10px);
+  }
+  .btn.ghost.ready{
+    color:var(--gold);
+    border-color:rgba(246,207,125,.6);
+    box-shadow:0 0 0 3px rgba(246,207,125,.10),0 12px 30px -16px rgba(246,207,125,.7);
+  }
+  .btn[disabled]{opacity:.55;cursor:default;filter:saturate(.65)}
+  .hintbox{
+    border:1px solid rgba(246,207,125,.35);
+    background:rgba(246,207,125,.08);
+    border-radius:16px;padding:12px 14px;
+    font-size:15px;line-height:1.5;color:#ffe8b7;text-align:left;
   }
   .linkbtn{
     background:none;border:0;color:var(--muted);
@@ -191,7 +218,7 @@
   /* ---------- полка с буквами внизу ---------- */
   .letterbar{
     position:fixed;left:0;right:0;bottom:0;z-index:6;
-    display:flex;justify-content:center;align-items:center;gap:clamp(4px,1.5vw,9px);
+    display:flex;justify-content:center;align-items:center;gap:clamp(2px,1vw,8px);
     padding:13px 14px calc(13px + env(safe-area-inset-bottom));
     background:linear-gradient(180deg,rgba(5,9,21,0) 0%,rgba(5,9,21,.74) 34%,rgba(5,9,21,.96) 100%);
     backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
@@ -204,9 +231,9 @@
   }
   .letterbar i{
     position:relative;flex:0 0 auto;
-    width:clamp(27px,7.2vw,34px);height:clamp(27px,7.2vw,34px);
+    width:clamp(22px,6.4vw,32px);height:clamp(22px,6.4vw,32px);
     border-radius:50%;display:grid;place-items:center;
-    font-style:normal;font-size:clamp(13px,3.9vw,16px);font-weight:750;
+    font-style:normal;font-size:clamp(12px,3.4vw,15px);font-weight:750;
     color:rgba(255,255,255,.22);
     background:rgba(255,255,255,.05);
     border:1px dashed rgba(255,255,255,.15);
@@ -361,6 +388,18 @@
   }
   @keyframes up{from{transform:translateY(26px);opacity:0}to{transform:none;opacity:1}}
   .sheet h3{margin:0;font-size:19px}
+  .doblbox{
+    width:100%;max-width:560px;height:min(92dvh,900px);
+    display:flex;flex-direction:column;overflow:hidden;
+    border:1px solid var(--line);border-radius:24px;background:#050915;
+    box-shadow:0 40px 80px -30px #000;
+  }
+  .doblbar{
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    padding:9px 14px;background:#0a1128;border-bottom:1px solid var(--line);
+    font-size:12px;color:var(--muted);letter-spacing:.04em;
+  }
+  .doblbox iframe{flex:1;width:100%;border:0;background:#050915}
   .row{display:flex;gap:10px}
   .row .btn{flex:1}
   .vwrap{position:relative}
@@ -382,6 +421,43 @@
   }
   @keyframes scanline{0%,100%{top:8%}50%{top:92%}}
   .scanmsg{text-align:center;font-size:13.5px;color:var(--muted);line-height:1.45;min-height:20px}
+
+  /* ---------- детектор NFC-метки ---------- */
+  .hunt-title{text-align:center;font-size:17px;font-weight:700;color:var(--gold);letter-spacing:.02em}
+  .radar{position:relative;height:200px;display:grid;place-items:center;overflow:hidden}
+  .radar::before{
+    content:'';position:absolute;width:196px;height:196px;border-radius:50%;
+    border:1px dashed rgba(246,207,125,.30);
+    box-shadow:inset 0 0 46px rgba(246,207,125,.13);
+  }
+  .radar::after{
+    content:'';position:absolute;width:118px;height:118px;border-radius:50%;
+    border:1px solid rgba(246,207,125,.20);
+  }
+  .radar span{
+    position:absolute;width:64px;height:64px;border-radius:50%;
+    border:2px solid rgba(246,207,125,.75);
+    animation:radar 2.7s ease-out infinite;
+  }
+  .radar span:nth-child(2){animation-delay:.9s}
+  .radar span:nth-child(3){animation-delay:1.8s}
+  .radar .dot{
+    position:relative;font-size:46px;line-height:1;
+    filter:drop-shadow(0 0 22px rgba(246,207,125,.85));
+  }
+  @keyframes radar{0%{transform:scale(.35);opacity:.95}100%{transform:scale(3.4);opacity:0}}
+  .hunt-timer{
+    text-align:center;font-size:24px;font-weight:700;color:var(--gold);
+    font-variant-numeric:tabular-nums;letter-spacing:.1em;
+    text-shadow:0 0 24px rgba(246,207,125,.55);
+  }
+  .relay-timer{
+    margin-top:14px;text-align:center;font-size:40px;font-weight:800;
+    color:var(--gold);font-variant-numeric:tabular-nums;letter-spacing:.08em;
+    text-shadow:0 0 26px rgba(246,207,125,.55);
+  }
+  .relay-timer.low{color:#ffb36b;text-shadow:0 0 26px rgba(255,120,60,.55)}
+  .relay-timer.over{color:#ff8f8f;text-shadow:0 0 26px rgba(255,80,80,.55)}
 
   #toast{
     position:fixed;left:50%;bottom:calc(104px + env(safe-area-inset-bottom));
@@ -429,13 +505,35 @@
   var Q = window.QUEST;
   var N = Q.stations.length;
   var LS_KEY = 'nyquest.v1';
+  var params0 = new URLSearchParams(location.search);
+  var forcedPlayers = parseInt(params0.get('players'), 10) || 0;
+  // ?preview=lyusya — пробный проход без сохранения прогресса
+  var previewParam = params0.get('preview');
+  var PREVIEW = !!previewParam;
+  var previewState = {
+    player: (previewParam && previewParam !== '1' && Q.players[previewParam]) ? previewParam : null,
+    index: 0
+  };
+
+  // ?reset=1 — начать квест с чистого листа и убрать reset из адресной строки
+  if (params0.get('reset') === '1') {
+    try { localStorage.removeItem(LS_KEY); } catch (e) {}
+    try {
+      var cleanUrl = new URL(location.href);
+      cleanUrl.searchParams.delete('reset');
+      history.replaceState(null, '', cleanUrl.pathname + cleanUrl.search + cleanUrl.hash);
+    } catch (e) {}
+  }
 
   var $app = document.getElementById('app');
 
-  var state = loadState();
+  var state = PREVIEW ? null : loadState();
   var scanStream = null;
   var scanTimer = null;
   var toastTimer = null;
+  var HINT_MS = 2 * 60 * 1000;
+  var hintClock = null;
+  var missionClock = null;
 
   /* ---------------------------------------------------------------- utils */
 
@@ -447,11 +545,15 @@
       if (!s || !s.player || !Q.players[s.player]) return null;
       if (typeof s.stage !== 'number') s.stage = 0;
       if (!Array.isArray(s.letters)) s.letters = [];
+      if (typeof s.taskStep !== 'number') s.taskStep = 0;
+      if (typeof s.hintDeadline !== 'number') s.hintDeadline = 0;
+      if (typeof s.missionDeadline !== 'number') s.missionDeadline = 0;
       return s;
     } catch (e) { return null; }
   }
 
   function save() {
+    if (PREVIEW) return;
     try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (e) {}
   }
 
@@ -480,10 +582,23 @@
 
   function shell(html) { return '<div class="wrap">' + html + '</div>'; }
 
+  // Кто играет сегодня: список из данных, либо первые N из ?players=
+  function playerIds() {
+    var all = Object.keys(Q.players);
+    if (forcedPlayers > 0) return all.slice(0, Math.min(forcedPlayers, all.length));
+    return Q.activePlayers || all;
+  }
+
   // Загадка и задание конкретного игрока на конкретной станции
-  function variant(st) {
+  function variant(st, playerId) {
     var v = st.variants || {};
-    return v[state.player] || v.milana || v.marina || v.vika || { riddle: '', task: null };
+    return v[playerId || state.player] || v.milana || v.marina || v.vika || { riddle: '', task: null };
+  }
+
+  // Основное задание или дополнительное (если игрок уже ответил на основное)
+  function currentTask(v) {
+    if (state && state.taskStep && v.extraTask) return v.extraTask;
+    return v.task || null;
   }
 
   /* ---------------------------------------------------------------- звук */
@@ -672,6 +787,7 @@
   function stopMessage() {
     try { if ('speechSynthesis' in window) speechSynthesis.cancel(); } catch (e) {}
     if (voiceEl) { try { voiceEl.pause(); voiceEl.currentTime = 0; } catch (e) {} }
+    stopTaskAudio();
     stopAmbient();
   }
 
@@ -733,14 +849,221 @@
     try { next(); } catch (e) { voiceLoading = false; }
   }
 
+  function stopSpeech() {
+    try { if ('speechSynthesis' in window) speechSynthesis.cancel(); } catch (e) {}
+    stopTaskAudio();
+  }
+
+  /* ------------------------------------- озвучка загадок и заданий */
+
+  var taskEl = null;
+  var taskAudio = {};
+
+  function stopTaskAudio() {
+    if (taskEl) {
+      try { taskEl.pause(); taskEl.currentTime = 0; } catch (e) {}
+      taskEl = null;
+    }
+  }
+
+  // Если рядом с игрой лежит audio/<игрок>-<станция>.mp3 — используем его
+  function probeTaskAudio(n) {
+    if (!state) return;
+    var key = state.player + '-' + n;
+    if (key in taskAudio) return;
+    taskAudio[key] = false;
+    try {
+      var a = new Audio();
+      a.preload = 'metadata';
+      a.addEventListener('loadedmetadata', function () { taskAudio[key] = true; }, { once: true });
+      a.src = 'audio/' + key + '.mp3';
+    } catch (e) {}
+  }
+
+  function speakRiddle() {
+    var st = Q.stations[state.stage];
+    var v = variant(st);
+    var key = state.player + '-' + (state.stage + 1);
+    stopMessage();
+    if (taskAudio[key]) {
+      try {
+        taskEl = new Audio('audio/' + key + '.mp3');
+        var p = taskEl.play();
+        if (p && p.catch) p.catch(function () { speak(v.riddle); });
+        return;
+      } catch (e) {}
+    }
+    if (!('speechSynthesis' in window)) { toast('Озвучка недоступна на этом телефоне'); return; }
+    speak(v.riddle);
+  }
+
+  function speakTaskText() {
+    var st = Q.stations[state.stage];
+    var v = variant(st);
+    var task = currentTask(v);
+    stopMessage();
+    if (!task) return;
+    if (!('speechSynthesis' in window)) { toast('Озвучка недоступна на этом телефоне'); return; }
+    speak(task.q);
+  }
+
+  /* ------------------------------------------------ детектор NFC-метки */
+
+  var nfcReader = null;
+  var huntClock = null;
+  var huntStart = 0;
+
+  function openDetector() {
+    var st = Q.stations[state.stage];
+    var o = document.getElementById('overlay');
+    o.innerHTML =
+      '<div class="sheet scan">' +
+        '<div class="hunt-title">' + esc((st.hunt && st.hunt.title) || 'Поиск метки') + '</div>' +
+        '<div class="radar"><span></span><span></span><span></span><b class="dot">📡</b></div>' +
+        '<div class="hunt-timer" id="hunttimer">00:00</div>' +
+        '<div class="scanmsg" id="scanmsg">Водите телефоном медленно и вплотную к вещам</div>' +
+        '<div class="row">' +
+          '<button class="btn ghost" data-action="closeScan">Стоп</button>' +
+          '<button class="btn ghost" data-action="manual">Код вручную</button>' +
+        '</div>' +
+      '</div>';
+    o.classList.add('on');
+    document.body.classList.add('lock');
+
+    huntStart = Date.now();
+    huntClock = setInterval(function () {
+      var el = document.getElementById('hunttimer');
+      if (!el) return;
+      var s = Math.floor((Date.now() - huntStart) / 1000);
+      var m = Math.floor(s / 60);
+      el.textContent = (m < 10 ? '0' + m : m) + ':' + (s % 60 < 10 ? '0' : '') + (s % 60);
+    }, 500);
+
+    startDetector(st);
+  }
+
+  function stopDetector() {
+    if (huntClock) { clearInterval(huntClock); huntClock = null; }
+    if (nfcReader) {
+      try { nfcReader.onreading = null; nfcReader.onreadingerror = null; } catch (e) {}
+      nfcReader = null;
+    }
+  }
+
+  function readNdef(message) {
+    if (!message || !message.records) return '';
+    for (var i = 0; i < message.records.length; i++) {
+      var rec = message.records[i];
+      try {
+        if (rec.recordType === 'url' || rec.recordType === 'absolute-url' ||
+            rec.recordType === 'text' || rec.recordType === 'smart-poster') {
+          return new TextDecoder(rec.encoding || 'utf-8').decode(rec.data);
+        }
+      } catch (e) {}
+    }
+    return '';
+  }
+
+  async function startDetector(st) {
+    if (!('NDEFReader' in window)) {
+      setScanMsg('Этот телефон не умеет искать метку на расстоянии. Просто прикладывайте телефон к вещам — метка откроет игру сама.');
+      return;
+    }
+    try {
+      nfcReader = new NDEFReader();
+      await nfcReader.scan();
+      if (!document.getElementById('hunttimer')) { stopDetector(); return; }
+
+      nfcReader.onreading = function (ev) {
+        var raw = readNdef(ev.message);
+        var tok = raw ? parseToken(raw) : '';
+        if (tok && findStation(tok) === state.stage) {
+          var sec = Math.floor((Date.now() - huntStart) / 1000);
+          state.huntTime = sec;
+          save();
+          try { if (navigator.vibrate) navigator.vibrate([40, 60, 40]); } catch (e) {}
+          chime('letter');
+          stopDetector();
+          closeOverlay();
+          handleToken(tok);
+          toast('Метка найдена за ' + sec + ' с');
+        } else {
+          setScanMsg('Не та метка. Ищите дальше.');
+        }
+      };
+      nfcReader.onreadingerror = function () {};
+      setScanMsg('Детектор включён. Ведите телефоном медленно и вплотную к вещам.');
+    } catch (e) {
+      setScanMsg('Не удалось включить детектор: ' + ((e && e.message) ? e.message : 'проверьте, что NFC включён.'));
+    }
+  }
+
+  /* ------------------------------------------------ пропуск станции */
+
+  function openSkip() {
+    stopCamera();
+    var o = document.getElementById('overlay');
+    o.innerHTML =
+      '<div class="sheet">' +
+        '<h3>Пропустить станцию</h3>' +
+        '<p class="muted" style="font-size:14.5px;margin:0">Введите код пропуска из списка. Буква будет выдана, и игра пойдёт дальше.</p>' +
+        '<input class="field" id="skipcode" data-enter="submitSkip" autocomplete="off" ' +
+          'autocapitalize="characters" spellcheck="false" placeholder="Код пропуска">' +
+        '<div class="row">' +
+          '<button class="btn ghost" data-action="closeScan">Отмена</button>' +
+          '<button class="btn primary" data-action="submitSkip">Пропустить</button>' +
+        '</div>' +
+      '</div>';
+    o.classList.add('on');
+    document.body.classList.add('lock');
+    setTimeout(function () {
+      var el = document.getElementById('skipcode');
+      if (el) { try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); } }
+    }, 120);
+  }
+
+  function applySkip(code) {
+    var st = Q.stations[state.stage];
+    if (!st || !st.skip) { toast('Для этой станции код не задан'); return; }
+    if (norm(code) !== norm(st.skip)) { toast('Код не подошёл'); return; }
+    if (state.phase !== 'reward') { award(); save(); }
+    route();
+    toast('Станция пропущена — буква выдана');
+  }
+
+  function openDobl() {
+    var st = Q.stations[state.stage];
+    if (!st || st.kind !== 'dobl') return;
+    stopCamera();
+    stopDetector();
+    var p = Q.players[state.player] || {};
+    var room = Q.doblRoom || 'semya';
+    var src = 'dobl-demo.html?p=' + encodeURIComponent(state.player) +
+      '&room=' + encodeURIComponent(room) + (p.digit ? '' : '&host=1');
+    var o = document.getElementById('overlay');
+    o.innerHTML =
+      '<div class="doblbox">' +
+        '<div class="doblbar"><span>' + esc((st.dobl && st.dobl.title) || 'Общий символ') + '</span>' +
+          '<button class="linkbtn" data-action="closeScan">Закрыть</button>' +
+        '</div>' +
+        '<iframe id="doblframe" src="' + src + '" title="Общий символ"></iframe>' +
+      '</div>';
+    o.classList.add('on');
+    document.body.classList.add('lock');
+  }
+
   /* --------------------------------------------------------------- routing */
 
   function route() {
     closeOverlay();
+    stopSpeech();
+    stopHintClock();
+    stopMissionClock();
     window.scrollTo(0, 0);
 
-    if (!state) return renderPlayer();
-    if (!state.introSeen) return renderIntro();
+    if (PREVIEW) return renderPreview();
+
+    if (!state) return renderPlayer();    if (!state.introSeen) return renderIntro();
     if (state.safeOpen) return renderWin();
     if (state.stage < N) return renderStation();
     if (!state.wordSolved) return renderWord();
@@ -770,16 +1093,154 @@
 
   /* ---------------------------------------------------------- экран игрока */
 
+  /* ---------------------------------------------------------- пробный проход */
+
+  function renderPreview() {
+    if (!previewState.player) {
+      var ids = playerIds();
+      var cards = ids.map(function (id) {
+        var p = Q.players[id];
+        if (!p) return '';
+        var avatar = p.photo
+          ? '<span class="ava"><img src="' + esc(p.photo) + '" alt=""></span>'
+          : '<span class="ava">' + esc(p.emoji || '🙂') + '</span>';
+        var sub = [p.role, p.nickname].filter(Boolean).join(' · ');
+        return '<button class="player" data-action="previewPick" data-player="' + id + '">' +
+          avatar +
+          '<span class="pmeta"><b>' + esc(p.name) + '</b>' +
+          (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span>' +
+          '<span class="arrow">→</span></button>';
+      }).join('');
+      $app.innerHTML = shell(
+        '<header class="hero">' +
+          '<div class="gift">🔎</div>' +
+          '<h1>Пробный проход</h1>' +
+          '<p class="lead">Выберите игрока — задания можно листать кнопкой «Дальше».</p>' +
+        '</header>' +
+        '<div class="players">' + cards + '</div>' +
+        '<p class="tiny">Пробный проход не сохраняет прогресс.</p>'
+      );
+      return;
+    }
+
+    var p = Q.players[previewState.player];
+
+    if (previewState.index >= N) {
+      $app.innerHTML = shell(
+        '<div class="card">' +
+          '<div class="kicker">Пробный проход завершён</div>' +
+          '<p>Все ' + N + ' станций просмотрены.</p>' +
+          '<p class="muted">Слово ' + esc(p.name) + ': <b>' + esc(p.word) + '</b></p>' +
+          (p.bonus ? '<p>' + esc(p.bonus) + '</p>' : '') +
+          (p.digit ? '<p>Цифра для замка: <b>' + esc(p.digit) + '</b></p>' : '') +
+        '</div>' +
+        '<button class="btn primary" data-action="previewRestart">Показать заново</button>' +
+        '<button class="btn ghost" data-action="previewExit">Выйти из просмотра</button>'
+      );
+      return;
+    }
+
+    var st = Q.stations[previewState.index];
+    var v = variant(st, previewState.player);
+    var own = !!(st.variants && st.variants[previewState.player]);
+    var n = previewState.index + 1;
+    var html = '';
+
+    html += '<div class="hud"><div class="hud-row">' +
+      '<span>Пробный проход · Станция <b>' + n + '</b> из ' + N + '</span>' +
+      '<span>' + esc(p.name) + '</span>' +
+      '</div></div>';
+
+    if (st.kind === 'dobl') {
+      var doblHostPrev = !p.digit;
+      var doblTextPrev = (st.dobl && (doblHostPrev ? st.dobl.host : st.dobl.text)) || '';
+      html += '<div class="card">' +
+        '<div class="kicker">' + esc(st.place) + '</div>' +
+        (st.story ? '<p class="story">' + esc(st.story) + '</p>' : '') +
+        '<p class="riddle">' + esc(doblTextPrev) + '</p>' +
+        '<p class="tiny" style="text-align:left">Буква за станцию: <b>' +
+          esc((p.letters || [])[previewState.index] || '—') + '</b></p>' +
+        (st.flavor ? '<p class="tiny" style="text-align:left">После игры: ' + esc(st.flavor) + '</p>' : '') +
+      '</div>' +
+      '<button class="btn primary" data-action="previewDobl">' +
+        (doblHostPrev ? '👀 Открыть экран ведущей' : '🎴 Открыть игру «Общий символ»') +
+      '</button>' +
+      '<button class="btn ghost" data-action="previewNext">Дальше →</button>' +
+      '<button class="linkbtn" data-action="previewBack">← Назад</button>' +
+      '<button class="linkbtn" data-action="previewExit">Выйти из просмотра</button>';
+      $app.innerHTML = shell(html);
+      return;
+    }
+
+    if (!own) {
+      html += '<p class="tiny" style="text-align:left">У ' + esc(p.name) +
+        ' пока нет своих вариантов — показаны задания Миланы.</p>';
+    }
+
+    if (st.physical) {
+      html += '<div class="mission">' +
+        '<div class="mission-ico">' + esc(st.physical.icon || '✨') + '</div>' +
+        '<div class="mission-title">' + esc(st.physical.title) + '</div>' +
+        '<p>' + esc(st.physical.text) + '</p>' +
+        (st.physical.timer ? '<div class="relay-timer">' + fmtClock(st.physical.timer * 1000) + '</div>' : '') +
+      '</div>';
+    }
+
+    html += '<div class="card">' +
+      '<div class="kicker">Загадка ' + n + ' · ' + esc(st.place) + '</div>' +
+      (st.story ? '<p class="story">' + esc(st.story) + '</p>' : '') +
+      '<p class="riddle">' + esc(v.riddle) + '</p>' +
+    '</div>';
+
+    if (st.kind === 'nfc' && st.hunt) {
+      html += '<div class="card">' +
+        '<div class="kicker">' + esc(st.hunt.title || 'Поиск метки') + '</div>' +
+        '<p class="riddle" style="font-size:15.5px">' + esc(st.hunt.text || '') + '</p>' +
+      '</div>';
+    }
+
+    if (v.task) {
+      html += '<div class="card">' +
+        '<div class="kicker">Задание</div>' +
+        '<p class="riddle">' + esc(v.task.q) + '</p>' +
+        (v.task.hint ? '<p class="tiny" style="text-align:left">Подсказка: ' + esc(v.task.hint) + '</p>' : '') +
+        '<p class="tiny" style="text-align:left">Ответ: <b>' + esc((v.task.a || [])[0] || '—') + '</b></p>' +
+        '<p class="tiny" style="text-align:left">Буква за эту станцию: <b>' +
+          esc((p.letters || [])[previewState.index] || '—') + '</b></p>' +
+        (st.flavor ? '<p class="tiny" style="text-align:left">После верного ответа: ' + esc(st.flavor) + '</p>' : '') +
+      '</div>';
+    }
+
+    if (v.extraTask) {
+      html += '<div class="card">' +
+        '<div class="kicker">Дополнительное задание' +
+          (v.extraTask.title ? ' · ' + esc(v.extraTask.title) : '') + '</div>' +
+        '<p class="riddle">' + esc(v.extraTask.q) + '</p>' +
+        (v.extraTask.hint ? '<p class="tiny" style="text-align:left">Подсказка: ' + esc(v.extraTask.hint) + '</p>' : '') +
+        '<p class="tiny" style="text-align:left">Ответ: <b>' + esc((v.extraTask.a || [])[0] || '—') + '</b></p>' +
+      '</div>';
+    }
+
+    html += '<button class="btn primary" data-action="previewNext">Дальше →</button>' +
+      '<button class="linkbtn" data-action="previewBack">← Назад</button>' +
+      '<button class="linkbtn" data-action="previewExit">Выйти из просмотра</button>';
+
+    $app.innerHTML = shell(html);
+  }
+
   function renderPlayer() {
-    var cards = Object.keys(Q.players).map(function (id) {
+    var ids = playerIds();
+    var cards = ids.map(function (id) {
       var p = Q.players[id];
+      if (!p) return '';
       var avatar = p.photo
         ? '<span class="ava"><img src="' + esc(p.photo) + '" alt=""></span>'
         : '<span class="ava">' + esc(p.emoji || '🙂') + '</span>';
+      var sub = [p.role, p.nickname].filter(Boolean).join(' · ');
       return '<button class="player" data-action="pick" data-player="' + id + '">' +
         avatar +
         '<span class="pmeta"><b>' + esc(p.name) + '</b>' +
-        (p.role ? '<small>' + esc(p.role) + '</small>' : '') + '</span>' +
+        (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span>' +
         '<span class="arrow">→</span></button>';
     }).join('');
 
@@ -787,7 +1248,7 @@
       '<header class="hero">' +
         '<div class="gift">🎁</div>' +
         '<h1>Тайна новогоднего чемодана</h1>' +
-        '<p class="lead">Три игрока, девять подсказок и один замок с тремя цифрами.</p>' +
+        '<p class="lead">' + N + ' подсказок, три цифры и один замок на чемодане.</p>' +
       '</header>' +
       '<div class="players">' + cards + '</div>' +
       '<p class="tiny">Выбери своё имя. Каждый играет со своего телефона.</p>' +
@@ -803,6 +1264,9 @@
       stage: 0,
       phase: 'riddle',
       letters: [],
+      taskStep: 0,
+      hintDeadline: 0,
+      missionDeadline: 0,
       wordSolved: false,
       atSafe: false,
       safeOpen: false
@@ -819,22 +1283,24 @@
 
   function renderIntro() {
     var p = Q.players[state.player];
+    var isHelper = !p.digit;
     $app.innerHTML = shell(
       '<div class="letter">' +
         '<div class="stamp">🎅</div>' +
         '<div class="kicker">Послание от Деда Мороза</div>' +
         '<p class="story">Здравствуйте! Я отправил вам чемодан с подарками, ' +
         'но злая вьюга заколдовала замок. Он откроется только тремя цифрами.<br><br>' +
-        'Каждому из вас я оставил по девять подсказок. Соберите девять букв, ' +
-        'сложите слово — и получите свою цифру. Втроём вы откроете чемодан. Удачи!</p>' +
+        'Каждому из вас я оставил по ' + N + ' подсказок. Соберите ' + N + ' букв, ' +
+        'сложите слово — и ' + (isHelper ? 'получишь подсказку' : 'получишь свою цифру') +
+        '. Вместе вы откроете чемодан. Удачи!</p>' +
       '</div>' +
       '<div id="voiceslot"></div>' +
       '<div class="card">' +
         '<div class="kicker">Как играть, ' + esc(p.name) + '</div>' +
         '<ul class="rules">' +
-          '<li><b>9 станций</b> — девять букв.</li>' +
-          '<li>Из букв сложи слово — получишь <b>свою цифру</b>.</li>' +
-          '<li>Втроём соберите три цифры и откройте замок.</li>' +
+          '<li><b>' + N + ' станций</b> — ' + N + ' букв.</li>' +
+          '<li>Из букв сложи слово — ' + (isHelper ? 'получишь <b>подсказку</b>' : 'получишь <b>свою цифру</b>') + '.</li>' +
+          '<li>' + (isHelper ? 'Помоги остальным собрать три цифры и открыть замок.' : 'Соберите три цифры и откройте замок.') + '</li>' +
         '</ul>' +
       '</div>' +
       '<button class="btn primary" data-action="start">Начать поиски</button>'
@@ -849,29 +1315,58 @@
     var v = variant(st);
     var n = state.stage + 1;
     var phase = state.phase || 'riddle';
+    var task = currentTask(v);
+    var isExtraTask = !!(state.taskStep && v.extraTask);
 
-    if (phase === 'puzzle' && v.task) {
+    probeTaskAudio(n);
+
+    if (phase === 'puzzle' && task) {
+      if (!state.hintDeadline) {
+        state.hintDeadline = Date.now() + HINT_MS;
+        save();
+      }
+      var timerHtml = '';
+      if (st.physical && st.physical.timer) {
+        if (!state.missionDeadline) {
+          state.missionDeadline = Date.now() + st.physical.timer * 1000;
+          save();
+        }
+        timerHtml =
+          '<div class="relay-timer" id="missionTimer">' + fmtClock(missionRemaining()) + '</div>' +
+          '<div class="tiny" id="missionTimerNote" style="text-align:center"></div>';
+      }
       var mission = st.physical
         ? '<div class="mission">' +
             '<div class="mission-ico">' + esc(st.physical.icon || '✨') + '</div>' +
             '<div class="mission-title">' + esc(st.physical.title) + '</div>' +
             '<p>' + esc(st.physical.text) + '</p>' +
+            timerHtml +
           '</div>'
         : '';
       $app.innerHTML = shell(
         hud(state.stage, state.letters.length) +
         mission +
         '<div class="card">' +
-          '<div class="kicker">Задание</div>' +
-          '<p class="riddle">' + esc(v.task.q) + '</p>' +
+          '<div class="card-head">' +
+            '<div class="kicker">' + (isExtraTask ? 'Дополнительное задание' : 'Задание') +
+              (task.title ? ' · ' + esc(task.title) : '') + '</div>' +
+            '<button class="speak" data-action="speakTask" title="Озвучить задание">🔊</button>' +
+          '</div>' +
+          '<p class="riddle">' + esc(task.q) + '</p>' +
         '</div>' +
         '<input class="field" id="ans" data-enter="checkTask" autocomplete="off" ' +
           'autocapitalize="characters" spellcheck="false" placeholder="Твой ответ">' +
         '<button class="btn primary" data-action="checkTask">Проверить</button>' +
-        '<button class="btn ghost" data-action="taskHint">Подсказка</button>' +
+        (task.hint
+          ? '<button class="btn ghost" id="hintBtn" data-action="taskHint">Подсказка</button>' +
+            '<div class="hintbox" id="hintBox" hidden></div>'
+          : '') +
+        '<button class="linkbtn" data-action="skip">Пропустить станцию</button>' +
         letterBar()
       );
       focusAns();
+      startHintClock();
+      startMissionClock();
       return;
     }
 
@@ -883,6 +1378,9 @@
           '<div class="bauble"><b>' + esc(letter) + '</b></div>' +
           '<p class="reward-title">Буква ' + n + ' из ' + N + '</p>' +
           (st.flavor ? '<p class="flavor">' + esc(st.flavor) + '</p>' : '') +
+          (st.kind === 'nfc' && state.huntTime != null
+            ? '<p class="reward-title" style="margin-top:8px;font-size:12px">Метка найдена за ' + state.huntTime + ' с</p>'
+            : '') +
         '</div>' +
         '<button class="btn primary" data-action="next">Дальше</button>' +
         letterBar(state.letters.length - 1)
@@ -890,15 +1388,50 @@
       return;
     }
 
+    if (st.kind === 'dobl') {
+      var doblPlayer = Q.players[state.player];
+      var doblHost = !doblPlayer.digit;
+      var doblText = (st.dobl && (doblHost ? st.dobl.host : st.dobl.text)) || '';
+      $app.innerHTML = shell(
+        hud(state.stage, state.letters.length) +
+        '<div class="card">' +
+          '<div class="kicker">' + esc(st.place) + ' · ' + (doblHost ? 'ведущая' : 'общая игра') + '</div>' +
+          (st.story ? '<p class="story">' + esc(st.story) + '</p>' : '') +
+          '<p class="riddle">' + esc(doblText) + '</p>' +
+        '</div>' +
+        '<button class="btn primary" data-action="openDobl">' +
+          (doblHost ? '👀 Открыть экран ведущей' : '🎴 Начать «Общий символ»') +
+        '</button>' +
+        '<p class="tiny">Играют трое: Вика, Милана и Марина.' +
+          (doblHost ? ' Ты — ведущая-фея.' : '') + '</p>' +
+        '<button class="linkbtn" data-action="skip">Пропустить станцию</button>' +
+        letterBar()
+      );
+      return;
+    }
+
+    var isHunt = st.kind === 'nfc';
+    var hintText = isHunt
+      ? ((st.hunt && st.hunt.hint) || 'Метка спрятана рядом — ищите её телефоном.')
+      : 'Найди это место — там наклейка с QR-кодом';
+    var mainBtn = isHunt
+      ? '<button class="btn primary" data-action="detect">🔍 Включить детектор</button>'
+      : '<button class="btn primary" data-action="scan">📷 Сканировать QR-код</button>';
+
     $app.innerHTML = shell(
       hud(state.stage, state.letters.length) +
       '<div class="card">' +
-        '<div class="kicker">Загадка ' + n + '</div>' +
+        '<div class="card-head">' +
+          '<div class="kicker">Загадка ' + n + '</div>' +
+          '<button class="speak" data-action="speakRiddle" title="Озвучить загадку">🔊</button>' +
+        '</div>' +
+        (st.story ? '<p class="story">' + esc(st.story) + '</p>' : '') +
         '<p class="riddle">' + esc(v.riddle) + '</p>' +
       '</div>' +
-      '<p class="hintbar">Найди это место — там наклейка с QR-кодом</p>' +
-      '<button class="btn primary" data-action="scan">📷 Сканировать QR-код</button>' +
+      '<p class="hintbar">' + esc(hintText) + '</p>' +
+      mainBtn +
       '<button class="btn ghost" data-action="manual">Ввести код вручную</button>' +
+      '<button class="linkbtn" data-action="skip">Пропустить станцию</button>' +
       letterBar()
     );
   }
@@ -911,14 +1444,105 @@
     }, 120);
   }
 
+  /* ------------------------------------------------ таймер подсказки */
+
+  function fmtClock(ms) {
+    var s = Math.max(0, Math.ceil(ms / 1000));
+    var m = Math.floor(s / 60);
+    return m + ':' + (s % 60 < 10 ? '0' : '') + (s % 60);
+  }
+
+  function hintRemaining() {
+    if (!state || !state.hintDeadline) return 0;
+    return Math.max(0, state.hintDeadline - Date.now());
+  }
+
+  function updateHintButton() {
+    var btn = document.getElementById('hintBtn');
+    if (!btn || !state) return;
+    var rem = hintRemaining();
+    if (rem > 0) {
+      btn.disabled = true;
+      btn.className = 'btn ghost';
+      btn.textContent = 'Подсказка через ' + fmtClock(rem);
+    } else {
+      btn.disabled = false;
+      btn.className = 'btn ghost ready';
+      btn.textContent = 'Подсказка';
+    }
+  }
+
+  function stopHintClock() {
+    if (hintClock) { clearInterval(hintClock); hintClock = null; }
+  }
+
+  function startHintClock() {
+    stopHintClock();
+    if (!state || !state.hintDeadline) return;
+    updateHintButton();
+    if (hintRemaining() > 0) {
+      hintClock = setInterval(function () {
+        updateHintButton();
+        if (hintRemaining() <= 0) stopHintClock();
+      }, 500);
+    }
+  }
+
+  /* ------------------------------------------------ таймер эстафеты */
+
+  function missionRemaining() {
+    if (!state || !state.missionDeadline) return 0;
+    return Math.max(0, state.missionDeadline - Date.now());
+  }
+
+  function updateMissionTimer() {
+    var el = document.getElementById('missionTimer');
+    if (!el || !state) return;
+    var rem = missionRemaining();
+    var note = document.getElementById('missionTimerNote');
+    if (rem > 0) {
+      el.textContent = fmtClock(rem);
+      el.className = 'relay-timer' + (rem <= 30000 ? ' low' : '');
+    } else {
+      el.textContent = '00:00';
+      el.className = 'relay-timer over';
+      if (note) note.textContent = 'Время вышло! Заканчивайте эстафету.';
+    }
+  }
+
+  function stopMissionClock() {
+    if (missionClock) { clearInterval(missionClock); missionClock = null; }
+  }
+
+  function startMissionClock() {
+    stopMissionClock();
+    if (!state || !state.missionDeadline) return;
+    updateMissionTimer();
+    if (missionRemaining() > 0) {
+      missionClock = setInterval(function () {
+        updateMissionTimer();
+        if (missionRemaining() <= 0) stopMissionClock();
+      }, 500);
+    }
+  }
+
   function checkTask() {
     var st = Q.stations[state.stage];
     var v = variant(st);
+    var task = currentTask(v);
     var el = document.getElementById('ans');
-    if (!v.task || !el) return;
-    var ok = v.task.a.some(function (a) { return norm(a) === norm(el.value); });
+    if (!task || !el) return;
+    var ok = task.a.some(function (a) { return norm(a) === norm(el.value); });
     if (ok) {
-      award(); save(); route();
+      if (v.extraTask && !state.taskStep) {
+        state.taskStep = 1;
+        state.hintDeadline = 0;
+        save();
+        buzz(30);
+        route();
+      } else {
+        award(); save(); route();
+      }
     } else {
       toast('Не то. Попробуй ещё раз.');
       el.classList.remove('shake');
@@ -932,6 +1556,9 @@
     var p = Q.players[state.player];
     state.letters.push(p.letters[state.stage]);
     state.phase = 'reward';
+    state.taskStep = 0;
+    state.hintDeadline = 0;
+    state.missionDeadline = 0;
     buzz(40);
     chime('letter');
   }
@@ -939,6 +1566,10 @@
   function nextStation() {
     state.stage += 1;
     state.phase = 'riddle';
+    state.taskStep = 0;
+    state.hintDeadline = 0;
+    state.missionDeadline = 0;
+    state.huntTime = null;
     save();
     route();
   }
@@ -950,7 +1581,8 @@
     $app.innerHTML = shell(
       '<div class="card">' +
         '<div class="kicker">Все буквы собраны</div>' +
-        '<p>Девять букв — твои. Составь из них слово, и игра отдаст тебе цифру.</p>' +
+        '<p>' + N + ' букв — твои. Составь из них слово, и игра отдаст тебе ' +
+          (Q.players[state.player].digit ? 'цифру' : 'подсказку') + '.</p>' +
         '<div class="chips big">' + chips + '</div>' +
       '</div>' +
       '<input class="field" id="ans" data-enter="checkWord" autocomplete="off" ' +
@@ -982,12 +1614,26 @@
 
   function renderDigit() {
     var p = Q.players[state.player];
+
+    // Игрок без цифры — помощник: у него своя находка, а не цифра
+    if (!p.digit) {
+      $app.innerHTML = shell(
+        '<p class="center kicker" style="margin-bottom:0">Твоя находка</p>' +
+        '<div class="card"><p class="riddle">' +
+          esc(p.bonus || 'Ты прошёл весь путь. Помоги остальным собрать три цифры и открыть чемодан.') +
+        '</p></div>' +
+        '<p class="center muted" style="font-size:15px">Теперь вернись к чемодану вместе со всеми.</p>' +
+        '<button class="btn primary" data-action="atSafe">Я у чемодана →</button>'
+      );
+      return;
+    }
+
     $app.innerHTML = shell(
       '<p class="center kicker" style="margin-bottom:0">Твоя цифра</p>' +
       '<div class="digitwrap"><div class="digit">' + esc(p.digit) + '</div></div>' +
       '<p class="center">Запомни её. Запиши, если боишься забыть.</p>' +
       '<p class="center muted" style="font-size:15px">Теперь вернись к чемодану. ' +
-        'Когда все трое будут рядом — введите цифры.</p>' +
+        'Когда все будут рядом — введите цифры.</p>' +
       '<button class="btn primary" data-action="atSafe">Я у чемодана →</button>'
     );
   }
@@ -995,9 +1641,8 @@
   /* ------------------------------------------------------------- экран замка */
 
   function renderSafe() {
-    var slots = Q.safeOrder.map(function (id, i) {
-      var p = Q.players[id];
-      return '<label class="slot"><span>' + esc(p.name) + '</span>' +
+    var slots = [0, 1, 2].map(function (_, i) {
+      return '<label class="slot"><span>цифра ' + (i + 1) + '</span>' +
         '<input class="pin" data-i="' + i + '" data-enter="openSafe" ' +
         'inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off"></label>';
     }).join('');
@@ -1006,11 +1651,11 @@
       '<div class="card lockcard">' +
         '<div class="lockicon">🔒</div>' +
         '<div class="kicker">Замок на чемодане</div>' +
-        '<p>Три цифры — по одной от каждого игрока. Вводите в этом порядке:</p>' +
+        '<p>Три цифры — от трёх главных игроков. Порядок подскажет шифр Люси.</p>' +
         '<div class="slots">' + slots + '</div>' +
       '</div>' +
       '<button class="btn primary" data-action="openSafe">Открыть чемодан 🔓</button>' +
-      '<p class="tiny">Если цифра не подходит — проверьте, кто чью получил.</p>'
+      '<p class="tiny">Если замок не поддался — попробуйте другой порядок.</p>'
     );
     var first = document.querySelector('.pin');
     if (first) setTimeout(function () { try { first.focus({ preventScroll: true }); } catch (e) {} }, 150);
@@ -1019,14 +1664,17 @@
   function openSafe() {
     var pins = [].slice.call(document.querySelectorAll('.pin'));
     var typed = pins.map(function (i) { return i.value.trim(); }).join('');
-    var want = Q.safeOrder.map(function (id) { return String(Q.players[id].digit); }).join('');
+    var orders = [Q.safeOrder].concat(Q.safeAlternates || []);
+    var accepted = orders.map(function (order) {
+      return order.map(function (id) { return String(Q.players[id].digit); }).join('');
+    });
     if (typed.length < pins.length) { toast('Введите все три цифры'); return; }
-    if (typed === want) {
+    if (accepted.indexOf(typed) >= 0) {
       state.safeOpen = true;
       save(); buzz([30, 60, 30]);
       route();
     } else {
-      toast('Замок не поддался. Проверьте цифры.');
+      toast('Замок не поддался. Попробуйте другой порядок.');
       pins.forEach(function (p) { p.value = ''; });
       var f = document.querySelector('.pin');
       if (f) f.focus();
@@ -1040,6 +1688,7 @@
         '<h2>Чемодан открыт!</h2>' +
         '<p class="lead">Три слова, три цифры — и подарки ваши.</p>' +
         '<p>С Новым годом! 🎄</p>' +
+        '<p class="tiny" style="margin-top:12px">Если замок на чемодане ещё закрыт — попробуйте второй вариант порядка.</p>' +
       '</div>'
     );
     chime('win');
@@ -1135,6 +1784,7 @@
 
   function closeOverlay() {
     stopCamera();
+    stopDetector();
     var o = document.getElementById('overlay');
     if (o) { o.classList.remove('on'); o.innerHTML = ''; }
     document.body.classList.remove('lock');
@@ -1340,6 +1990,23 @@
 
   /* --------------------------------------------------------------- события */
 
+  window.addEventListener('message', function (e) {
+    var d = e.data;
+    if (!d || d.type !== 'dobl-done' || PREVIEW || !state) return;
+    var fr = document.getElementById('doblframe');
+    if (!fr || e.source !== fr.contentWindow) return;
+    if (d.player !== state.player) return;
+    var st = Q.stations[state.stage];
+    if (!st || st.kind !== 'dobl') return;
+    closeOverlay();
+    if (state.phase !== 'reward') {
+      award();
+      save();
+    }
+    route();
+    toast('Общий символ найден — буква ваша');
+  });
+
   document.addEventListener('click', function (e) {
     var el = e.target.closest ? e.target.closest('[data-action]') : null;
     if (!el) return;
@@ -1350,14 +2017,31 @@
       case 'start': state.introSeen = true; save(); stopMessage(); route(); break;
       case 'voice': playMessage(); break;
       case 'scan': openScanner(); break;
+      case 'detect': openDetector(); break;
+      case 'openDobl': openDobl(); break;
       case 'manual': openManual(); break;
       case 'closeScan': closeOverlay(); break;
       case 'checkTask': checkTask(); break;
+      case 'speakRiddle': speakRiddle(); break;
+      case 'speakTask': speakTaskText(); break;
       case 'taskHint': {
         var hintStation = Q.stations[state.stage];
         if (hintStation) {
           var hv = variant(hintStation);
-          if (hv.task) toast(hv.task.hint);
+          var ht = currentTask(hv);
+          if (!ht) break;
+          if (hintRemaining() > 0) {
+            toast('Подсказка откроется через ' + fmtClock(hintRemaining()));
+            break;
+          }
+          var hintBox = document.getElementById('hintBox');
+          if (hintBox) {
+            hintBox.textContent = 'Подсказка: ' + (ht.hint || '');
+            hintBox.hidden = false;
+            try { hintBox.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
+          } else {
+            toast(ht.hint || '');
+          }
         }
         break;
       }
@@ -1371,6 +2055,56 @@
         var v = inp ? inp.value : '';
         closeOverlay();
         handleToken(v);
+        break;
+      }
+      case 'skip': openSkip(); break;
+      case 'submitSkip': {
+        var sInp = document.getElementById('skipcode');
+        var sVal = sInp ? sInp.value : '';
+        closeOverlay();
+        applySkip(sVal);
+        break;
+      }
+      case 'previewPick': {
+        if (!PREVIEW) break;
+        var pid = el.getAttribute('data-player');
+        if (pid && Q.players[pid]) {
+          previewState.player = pid;
+          previewState.index = 0;
+          route();
+        }
+        break;
+      }
+      case 'previewNext': {
+        if (!PREVIEW) break;
+        previewState.index = Math.min(N, previewState.index + 1);
+        route();
+        break;
+      }
+      case 'previewBack': {
+        if (!PREVIEW) break;
+        previewState.index = Math.max(0, previewState.index - 1);
+        route();
+        break;
+      }
+      case 'previewRestart': {
+        if (!PREVIEW) break;
+        previewState.index = 0;
+        route();
+        break;
+      }
+      case 'previewDobl': {
+        if (!PREVIEW || !previewState.player) break;
+        var dp = Q.players[previewState.player];
+        var dsrc = 'dobl-demo.html?p=' + encodeURIComponent(previewState.player) +
+          '&room=' + encodeURIComponent(Q.doblRoom || 'semya') +
+          (dp.digit ? '' : '&host=1');
+        window.open(dsrc, '_blank');
+        break;
+      }
+      case 'previewExit': {
+        if (!PREVIEW) break;
+        location.href = location.pathname;
         break;
       }
       case 'reset': resetGame(); break;
@@ -1408,7 +2142,7 @@
 
   var params = new URLSearchParams(location.search);
   var incoming = params.get('s');
-  if (incoming) {
+  if (incoming && !PREVIEW) {
     try { history.replaceState(null, '', location.pathname); } catch (e) {}
     handleToken(incoming);
   }
