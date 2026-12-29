@@ -1411,11 +1411,16 @@
     }
 
     var isHunt = st.kind === 'nfc';
+    var helperHunt = !!(isHunt && v.helper);
     var hintText = isHunt
-      ? ((st.hunt && st.hunt.hint) || 'Метка спрятана рядом — ищите её телефоном.')
+      ? (helperHunt
+          ? 'Ты открываешь выбранный ящик, а игрок сам проверяет метку телефоном.'
+          : ((st.hunt && st.hunt.hint) || 'Метка спрятана рядом — ищите её телефоном.'))
       : 'Найди это место — там наклейка с QR-кодом';
     var mainBtn = isHunt
-      ? '<button class="btn primary" data-action="detect">🔍 Включить детектор</button>'
+      ? (helperHunt
+          ? '<button class="btn primary" data-action="helperNext">✅ Метка найдена — к заданию</button>'
+          : '<button class="btn primary" data-action="detect">🔍 Включить детектор</button>')
       : '<button class="btn primary" data-action="scan">📷 Сканировать QR-код</button>';
 
     $app.innerHTML = shell(
@@ -1430,7 +1435,7 @@
       '</div>' +
       '<p class="hintbar">' + esc(hintText) + '</p>' +
       mainBtn +
-      '<button class="btn ghost" data-action="manual">Ввести код вручную</button>' +
+      (helperHunt ? '' : '<button class="btn ghost" data-action="manual">Ввести код вручную</button>') +
       '<button class="linkbtn" data-action="skip">Пропустить станцию</button>' +
       letterBar()
     );
@@ -2018,6 +2023,15 @@
       case 'voice': playMessage(); break;
       case 'scan': openScanner(); break;
       case 'detect': openDetector(); break;
+      case 'helperNext': {
+        if (!state || state.phase !== 'riddle') break;
+        var helperStation = Q.stations[state.stage];
+        var helperVariant = variant(helperStation);
+        if (helperStation.kind !== 'nfc' || !helperVariant.helper) break;
+        if (helperVariant.task) state.phase = 'puzzle'; else award();
+        save(); buzz(20); route();
+        break;
+      }
       case 'openDobl': openDobl(); break;
       case 'manual': openManual(); break;
       case 'closeScan': closeOverlay(); break;

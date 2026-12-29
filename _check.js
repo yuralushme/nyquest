@@ -20,6 +20,7 @@ const Q = sandbox.window.QUEST;
 const N = Q.stations.length;
 const P = Object.keys(Q.players);
 const MAIN = P.filter(id => Q.players[id].digit);
+const VARY = P.filter(id => MAIN.includes(id) || id === 'lyusya');
 
 const norm = s => String(s).toUpperCase().replace(/Ё/g, 'Е').replace(/[^А-ЯA-Z0-9]/g, '');
 
@@ -93,9 +94,9 @@ Q.stations.forEach((st, i) => {
   if (st.kind === 'nfc' && (!st.hunt || !st.hunt.title)) errors.push(`станция ${num}: nfc без hunt.title`);
   if (st.kind === 'dobl' && (!st.dobl || !st.dobl.text || !st.dobl.host)) errors.push(`станция ${num}: dobl без текста или host`);
 
-  // собственные варианты обязательны для главных игроков;
-  // помощники получают запасной вариант Миланы автоматически
-  const ids = MAIN;
+  // собственные варианты обязательны для главных игроков и Люси;
+  // остальные помощники получают запасной вариант Миланы автоматически
+  const ids = VARY;
   if (st.kind !== 'dobl') {
     for (const id of ids) {
       const v = st.variants && st.variants[id];
@@ -156,7 +157,7 @@ function checkAnswer(st, id, q, ans) {
 }
 
 Q.stations.forEach(st => {
-  MAIN.forEach(id => {
+  VARY.forEach(id => {
     const v = st.variants && st.variants[id];
     if (v && v.task) checkAnswer(st, id, v.task.q, v.task.a[0]);
     if (v && v.extraTask) checkAnswer(st, id, v.extraTask.q, v.extraTask.a[0]);
@@ -164,7 +165,7 @@ Q.stations.forEach(st => {
 });
 
 /* ---------- синтаксис inline-скриптов ---------- */
-for (const file of ['index.html', 'qr.html', 'dobl-demo.html']) {
+for (const file of ['index.html', 'qr.html', 'tasks.html', 'gift.html', 'gift-qr.html', 'dobl-demo.html']) {
   const html = fs.readFileSync(path.join(dir, file), 'utf8');
   const re = /<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi;
   let m, n = 0;
@@ -176,7 +177,7 @@ for (const file of ['index.html', 'qr.html', 'dobl-demo.html']) {
 }
 
 /* ---------- отчёт ---------- */
-console.log(`Станций: ${N}, вариантов заданий: ${Q.stations.filter(st => st.kind !== 'dobl').length * 3} + ${extraTaskCount} доп.`);
+console.log(`Станций: ${N}, вариантов заданий: ${Q.stations.filter(st => st.kind !== 'dobl').length * VARY.length} + ${extraTaskCount} доп.`);
 P.forEach(id => {
   const p = Q.players[id];
   const role = (p.role || '—') + (p.nickname ? ' · ' + p.nickname : '');

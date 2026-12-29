@@ -1,5 +1,5 @@
-var CACHE = 'nyquest-v5';
-var ASSETS = ['./', './index.html', './quest-data.js', './qr.html', './snowflake.html',
+var CACHE = 'nyquest-v8';
+var ASSETS = ['./', './index.html', './quest-data.js', './qr.html', './gift-qr.html', './gift.html', './snowflake.html',
   './dobl-demo.html', './dobl-core.js', './dobl-three.html'];
 
 self.addEventListener('install', function (e) {

@@ -7,7 +7,7 @@
 <style>
   :root{
     --ink:#16203a; --muted:#6b7794; --line:#e2e6ef; --bg:#f4f6fb;
-    --vika:#2f9e6f; --milana:#3b7fd4; --marina:#c08a1e;
+    --vika:#2f9e6f; --milana:#3b7fd4; --marina:#c08a1e; --lyusya:#7c5cff;
   }
   *{box-sizing:border-box}
   body{
@@ -38,13 +38,14 @@
     margin-left:auto;font-family:ui-monospace,Consolas,monospace;font-size:12.5px;
     color:#5b688a;background:#eef1f8;border-radius:7px;padding:3px 9px;letter-spacing:.08em;
   }
-  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
   .v{border:1px solid var(--line);border-radius:13px;padding:13px 14px;background:#fbfcff;border-top:3px solid var(--muted)}
   .v.vika{border-top-color:var(--vika)}
   .v.milana{border-top-color:var(--milana)}
   .v.marina{border-top-color:var(--marina)}
+  .v.lyusya{border-top-color:var(--lyusya)}
   .who{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px}
-  .vika .who{color:var(--vika)} .milana .who{color:var(--milana)} .marina .who{color:var(--marina)}
+  .vika .who{color:var(--vika)} .milana .who{color:var(--milana)} .marina .who{color:var(--marina)} .lyusya .who{color:var(--lyusya)}
   .riddle{margin:0 0 10px;font-style:italic;color:#2b3550}
   .task{margin:0 0 9px;font-size:14px;white-space:pre-line}
   .task b{color:#8a94ad;font-weight:600;font-size:12px;letter-spacing:.06em;text-transform:uppercase;display:block;margin-bottom:2px}
@@ -62,7 +63,7 @@
     body{background:#fff;padding:0;font-size:11.5px}
     .codes{display:none}
     .station{border:1px solid #ccc;margin-bottom:8mm;padding:10px;break-inside:avoid}
-    .grid{grid-template-columns:repeat(3,1fr);gap:6px}
+    .grid{grid-template-columns:repeat(2,1fr);gap:6px}
     .v{padding:8px;font-size:10.5px}
     .riddle,.task{font-size:10.5px}
     .ans{font-size:10px}
@@ -73,12 +74,12 @@
 <body>
 <div class="head">
   <h1>Все задания квеста</h1>
-  <p class="lead">11 станций: 10 с заданиями × 3 игрока + 2 дополнительных вопроса + общая игра «Общий символ». Ответы и подсказки показаны — это страница для проверки, детям её не показывайте.</p>
+  <p class="lead">11 станций: 10 с заданиями × 4 игрока + 2 дополнительных вопроса + общая игра «Общий символ». Ответы и подсказки показаны — это страница для проверки, детям её не показывайте.</p>
   <div class="codes">
     <b>Как пройти целиком без наклеек:</b> откройте игру → выберите имя → на каждой станции жмите
     «Ввести код вручную» и вводите по порядку:
-    <code>F3A7</code> <code>D2K9</code> <code>Q8M4</code> <code>L1B7</code> <code>R6T2</code>
-    <code>N3C8</code> <code>V9H5</code> <code>W4P1</code> <code>X2D6</code>.
+    <code>F3A7</code> <code>Q8M4</code> <code>D2K9</code> <code>L1B7</code> <code>R6T2</code>
+    <code>N3C8</code> <code>V9H5</code> <code>W4P1</code> <code>X2D6</code> <code>H7Q3</code>.
   </div>
 </div>
 <div id="out"></div>
@@ -89,7 +90,7 @@
   'use strict';
   var Q = window.QUEST;
   var out = document.getElementById('out');
-  var order = ['vika', 'milana', 'marina'];
+  var order = ['vika', 'milana', 'marina', 'lyusya'];
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -114,6 +115,7 @@
         var ex = v.extraTask || {};
         return '<article class="v ' + id + '">' +
           '<div class="who">' + esc(p.name) + ' · ' + esc(p.role) + '</div>' +
+          (v.helper ? '<div class="hint">Роль: помощница — выдвигает ящики, игрок сам проверяет метку телефоном.</div>' : '') +
           '<p class="riddle">' + esc(v.riddle) + '</p>' +
           '<div class="task"><b>Задание</b>' + esc(t.q) + '</div>' +
           '<div class="ans">Ответ: <b>' + esc((t.a || [])[0] || '—') + '</b></div>' +
