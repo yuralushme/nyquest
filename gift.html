@@ -189,6 +189,22 @@
     font-size:13px;color:#d9c18a;
     letter-spacing:.04em;
   }
+  .video-label{
+    margin-top:18px;
+    font-size:11px;letter-spacing:.18em;text-transform:uppercase;
+    color:#d9c18a;
+  }
+  .video-wrap{
+    width:min(100%, 320px);
+    margin:12px auto 0;
+  }
+  .gift-video{
+    display:block;width:100%;height:auto;
+    border-radius:22px;
+    border:3px solid rgba(255,215,122,.5);
+    background:#050914;
+    box-shadow:0 18px 45px rgba(0,0,0,.35);
+  }
 
   .actions{
     display:flex;gap:10px;flex-wrap:wrap;justify-content:center;
@@ -401,6 +417,12 @@
         '<div class="wish-label">Новогоднее пожелание</div>' +
         '<p class="wish">' + esc(p.wish) + '</p>' +
         '<div class="signature">Твой подарок уже ждёт тебя 🎁</div>' +
+        (p.giftVideo
+          ? '<div class="video-label">Видеопоздравление</div>' +
+            '<div class="video-wrap"><video class="gift-video" controls playsinline preload="metadata" poster="' +
+            esc(p.photo) + '" aria-label="Видеопоздравление от ' + esc(p.name) + '">' +
+            '<source src="' + esc(encodeURIComponent(p.giftVideo)) + '" type="video/mp4"></video></div>'
+          : '') +
       '</section>' +
       '<div class="actions">' +
         '<button class="btn gold" type="button" id="replay">🎄 Ещё раз</button>' +
