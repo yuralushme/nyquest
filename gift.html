@@ -27,6 +27,7 @@
       radial-gradient(ellipse 65% 50% at 100% 95%, rgba(101,34,99,.34), transparent 70%),
       var(--night);
   }
+  body.lock{overflow:hidden}
   body::before{
     content:"";
     position:fixed;inset:0;pointer-events:none;
@@ -250,6 +251,59 @@
     color:#8f9bb9;font-size:12px;text-align:center;
   }
 
+  .card.person-card{
+    margin-top:28px;
+    animation:cardIn .9s cubic-bezier(.2,.9,.3,1) .1s both;
+  }
+  .person-actions{
+    display:flex;flex-direction:column;align-items:center;gap:10px;
+    margin-top:20px;animation:softIn .8s ease .35s both;
+  }
+  .person-actions .btn{min-width:220px;justify-content:center}
+  .person-scan-hint{
+    margin-top:8px;font-size:12px;color:#8f9bb9;text-align:center;
+    animation:softIn .8s ease .45s both;
+  }
+
+  #scanOverlay{
+    position:fixed;inset:0;z-index:60;display:none;
+    background:rgba(3,6,15,.88);
+    backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);
+    align-items:flex-end;justify-content:center;
+    padding:16px;padding-bottom:calc(16px + env(safe-area-inset-bottom));
+  }
+  #scanOverlay.on{display:flex}
+  .scan-sheet{
+    width:100%;max-width:520px;
+    background:linear-gradient(180deg,#101a3d,#0a1128);
+    border:1px solid rgba(255,255,255,.16);border-radius:26px;padding:20px;
+    display:flex;flex-direction:column;gap:13px;
+    box-shadow:0 40px 80px -30px #000;
+    animation:scanUp .26s ease;
+  }
+  @keyframes scanUp{from{transform:translateY(26px);opacity:0}to{transform:none;opacity:1}}
+  .scan-sheet .vwrap{position:relative}
+  .scan-sheet video{
+    width:100%;aspect-ratio:3/4;max-height:56vh;
+    object-fit:cover;border-radius:19px;background:#000;display:block;
+  }
+  .scan-reticle{
+    position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+    width:220px;height:220px;border-radius:26px;
+    border:2px solid rgba(246,207,125,.92);
+    box-shadow:0 0 0 1px rgba(246,207,125,.25), inset 0 0 46px rgba(246,207,125,.12);
+    pointer-events:none;
+  }
+  .scan-reticle:after{
+    content:'';position:absolute;left:6%;right:6%;height:2px;border-radius:2px;
+    background:linear-gradient(90deg,transparent,rgba(246,207,125,.95),transparent);
+    animation:scanline 2.2s ease-in-out infinite;
+  }
+  @keyframes scanline{0%,100%{top:8%}50%{top:92%}}
+  .scanmsg{text-align:center;font-size:13.5px;color:var(--muted);line-height:1.45;min-height:20px}
+  .scan-row{display:flex;gap:10px}
+  .scan-row .btn{flex:1;justify-content:center}
+
   @media (max-width:480px){
     .wrap{padding-top:18px}
     .scene{height:345px}
@@ -266,6 +320,7 @@
 <body>
 <div id="snow" aria-hidden="true"></div>
 <main class="wrap" id="app"></main>
+<div id="scanOverlay" aria-hidden="true"></div>
 
 <script src="quest-data.js"></script>
 <script>
@@ -383,6 +438,130 @@
     }, 300 + bulbs.length * 105);
   }
 
+  /* Сканер QR-кодов подарков */
+  var giftScanStream = null;
+  var giftScanTimer = null;
+  var lastBadGift = '';
+
+  function setGiftScanMsg(text) {
+    var el = document.getElementById('giftScanMsg');
+    if (el && el.textContent !== text) el.textContent = text;
+  }
+
+  function stopGiftCamera() {
+    if (giftScanTimer) { clearInterval(giftScanTimer); giftScanTimer = null; }
+    if (giftScanStream) {
+      try { giftScanStream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+      giftScanStream = null;
+    }
+  }
+
+  function closeGiftScanner() {
+    stopGiftCamera();
+    var o = document.getElementById('scanOverlay');
+    if (o) {
+      o.classList.remove('on');
+      o.innerHTML = '';
+      o.setAttribute('aria-hidden', 'true');
+    }
+    document.body.classList.remove('lock');
+  }
+
+  function giftIdFromRaw(raw) {
+    var s = String(raw == null ? '' : raw).trim();
+    if (!s) return '';
+    try {
+      var u = new URL(s, location.href);
+      var p = u.searchParams.get('p');
+      if (p) return p;
+    } catch (e) {}
+    var m = s.match(/[?&]p=([^&\s#]+)/);
+    if (m) {
+      try { return decodeURIComponent(m[1]); } catch (e) { return m[1]; }
+    }
+    if (Q.players[s] && Q.players[s].wish) return s;
+    return '';
+  }
+
+  function handleGiftScan(raw) {
+    var pid = giftIdFromRaw(raw);
+    if (!pid || !Q.players[pid] || !Q.players[pid].wish) {
+      lastBadGift = String(raw || '');
+      setGiftScanMsg('Это не QR подарка. Попробуй ещё раз.');
+      return;
+    }
+    if (pid === id) {
+      setGiftScanMsg('Это этот же подарок. Найди другой QR.');
+      return;
+    }
+    closeGiftScanner();
+    location.href = 'gift.html?p=' + encodeURIComponent(pid);
+  }
+
+  async function startGiftCamera() {
+    var v = document.getElementById('giftCam');
+    if (!v) return;
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      setGiftScanMsg('Камера недоступна. Открой QR камерой телефона.');
+      return;
+    }
+    try {
+      giftScanStream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { ideal: 'environment' } },
+        audio: false
+      });
+      if (document.getElementById('giftCam') !== v) {
+        stopGiftCamera();
+        return;
+      }
+      v.srcObject = giftScanStream;
+      try { await v.play(); } catch (e) {}
+    } catch (err) {
+      setGiftScanMsg('Нет доступа к камере. Разреши его в настройках.');
+      return;
+    }
+    if (!('BarcodeDetector' in window)) {
+      setGiftScanMsg('Этот браузер не умеет читать QR. Открой QR камерой телефона.');
+      return;
+    }
+    var detector;
+    try {
+      detector = new window.BarcodeDetector({ formats: ['qr_code'] });
+    } catch (e) {
+      setGiftScanMsg('QR-сканер не запустился. Открой QR камерой телефона.');
+      return;
+    }
+    giftScanTimer = setInterval(async function () {
+      if (!v || v.readyState < 2) return;
+      try {
+        var codes = await detector.detect(v);
+        if (codes && codes.length && codes[0].rawValue) handleGiftScan(codes[0].rawValue);
+      } catch (e) {}
+    }, 300);
+  }
+
+  function openGiftScanner() {
+    lastBadGift = '';
+    var o = document.getElementById('scanOverlay');
+    o.innerHTML =
+      '<div class="scan-sheet">' +
+        '<div class="vwrap">' +
+          '<video id="giftCam" playsinline muted autoplay></video>' +
+          '<div class="scan-reticle"></div>' +
+        '</div>' +
+        '<div class="scanmsg" id="giftScanMsg" aria-live="polite">Наведи камеру на QR-код подарка</div>' +
+        '<div class="scan-row"><button class="btn" type="button" data-scan-close>Закрыть</button></div>' +
+      '</div>';
+    o.classList.add('on');
+    o.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('lock');
+    var closeBtn = o.querySelector('[data-scan-close]');
+    if (closeBtn) closeBtn.addEventListener('click', closeGiftScanner);
+    startGiftCamera();
+  }
+
+  window.addEventListener('pagehide', closeGiftScanner);
+
   function showPicker() {
     document.title = 'Новогодний подарок';
     var items = Object.keys(Q.players).filter(function (pid) { return !!Q.players[pid].wish; }).map(function (pid) {
@@ -398,6 +577,24 @@
       '<p>Открой QR-код на подарке или выбери имя.</p>' +
       '<div class="pick-list">' + items + '</div>' +
     '</div>' + '<div class="footnote"><a class="btn" href="index.html">← Вернуться к квесту</a></div>';
+  }
+
+  function showPerson(p) {
+    document.title = 'С Новым годом, ' + p.name + '!';
+    app.innerHTML =
+      '<section class="card person-card">' +
+        '<div class="photo"><img src="' + esc(p.photo) + '" alt="' + esc(p.name) + '"></div>' +
+        '<div class="eyebrow">С Новым годом!</div>' +
+        '<h1>' + esc(p.name) + '</h1>' +
+        '<div class="nick">' + esc(p.nickname || '') + '</div>' +
+      '</section>' +
+      '<div class="person-actions">' +
+        '<a class="btn gold" href="gift.html?p=' + encodeURIComponent(id) + '&full=1">🎁 Подарок</a>' +
+        '<button class="btn" type="button" id="giftScan">Сканировать QR-код</button>' +
+      '</div>' +
+      '<div class="person-scan-hint">чтобы найти свой подарок</div>';
+    var scanBtn = document.getElementById('giftScan');
+    if (scanBtn) scanBtn.addEventListener('click', openGiftScanner);
   }
 
   function showGift(p) {
@@ -440,7 +637,8 @@
     showPicker();
     return;
   }
-  showGift(player);
+  if (params.get('full') === '1') showGift(player);
+  else showPerson(player);
 })();
 </script>
 </body>

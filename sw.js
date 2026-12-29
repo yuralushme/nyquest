@@ -1,4 +1,4 @@
-var CACHE = 'nyquest-v17';
+var CACHE = 'nyquest-v18';
 var ASSETS = ['./', './index.html', './quest-data.js', './qr.html', './gift-qr.html', './gift.html', './snowflake.html',
   './dobl-demo.html', './dobl-core.js', './dobl-three.html'];
 
