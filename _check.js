@@ -66,7 +66,6 @@ for (const id of P) {
   else if (!p.bonus) warns.push(`${id}: помощник без bonus`);
   if (!p.photo) warns.push(`${id}: нет фото`);
   else if (!fs.existsSync(path.join(dir, p.photo))) errors.push(`${id}: файл фото "${p.photo}" не найден`);
-  if (p.giftVideo && !fs.existsSync(path.join(dir, p.giftVideo))) errors.push(`${id}: файл видео "${p.giftVideo}" не найден`);
   if (!Array.isArray(p.letters) || p.letters.length !== N) errors.push(`${id}: букв ${p.letters && p.letters.length}, станций ${N}`);
   else {
     const a = p.letters.map(x => x.toUpperCase()).sort().join('');
