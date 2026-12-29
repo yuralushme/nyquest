@@ -171,8 +171,13 @@
     margin-top:4px;
     font-size:14px;color:var(--muted);
   }
+  .wish-label{
+    margin-top:18px;
+    font-size:11px;letter-spacing:.18em;text-transform:uppercase;
+    color:#d9c18a;
+  }
   .wish{
-    margin:18px auto 0;
+    margin:8px auto 0;
     max-width:520px;
     font-family:Georgia, "Times New Roman", serif;
     font-size:clamp(17px,3.8vw,20px);
@@ -393,6 +398,7 @@
         '<div class="eyebrow">С Новым годом!</div>' +
         '<h1>' + esc(p.name) + '</h1>' +
         '<div class="nick">' + esc(p.nickname || '') + '</div>' +
+        '<div class="wish-label">Новогоднее пожелание</div>' +
         '<p class="wish">' + esc(p.wish) + '</p>' +
         '<div class="signature">Твой подарок уже ждёт тебя 🎁</div>' +
       '</section>' +
