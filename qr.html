@@ -43,8 +43,9 @@
   .place{font-size:13.5px;font-weight:650;line-height:1.2;min-height:32px;display:flex;align-items:center}
   .qrbox{width:100%;max-width:150px;line-height:0}
   .qrbox svg{width:100%;height:auto;display:block}
-  .snowflake-box{width:100%;max-width:150px;line-height:0}
+  .snowflake-box{width:100%;max-width:200px;line-height:0}
   .snowflake-box svg{width:100%;height:auto;display:block}
+  .snowflake-card{border:none;background:transparent;padding:0;justify-content:center}
   .code{
     font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
     font-size:16px;font-weight:700;letter-spacing:.18em;
@@ -63,7 +64,8 @@
     .qr-card{border:1px dashed #aaa;border-radius:8px;padding:5px 4px;gap:3px}
     .place{min-height:auto;font-size:12px}
     .qrbox{max-width:40mm}
-    .snowflake-box{max-width:40mm}
+    .qr-card.snowflake-card{border:none;padding:0;background:transparent}
+    .snowflake-box{max-width:none;width:100%}
     .code{background:#f2f2f2;font-size:14px;padding:2px 5px}
     .hint{font-size:9.5px}
   }
@@ -74,7 +76,7 @@
 <div class="head noprint">
   <h1>QR-коды квеста и подарков</h1>
   <p>Распечатай, разрежь и наклей. Всего 15 карточек: старт, 10 станций и 4 подарка.
-     Плюс снежинка для NFC-метки на замок: её можно вырезать по кругу.
+     Плюс фигурная снежинка для NFC-метки на замок: её можно вырезать по контуру.
      Станция «Общий символ» — общая игра внутри приложения, QR для неё не нужен.
      Под QR станций напечатан <b>код из 4 символов</b> — им можно воспользоваться, если камера не читает QR.
      Подарочные карточки — без имён, фотографий и загадок: после сканирования QR откроется нужный подарок.</p>
@@ -156,42 +158,32 @@
     var arms = '';
     for (var i = 0; i < 6; i++) {
       arms += '<g transform="rotate(' + (i * 60) + ' 100 100)">' +
-        '<line x1="100" y1="84" x2="100" y2="14" />' +
-        '<line x1="100" y1="52" x2="80" y2="34" />' +
-        '<line x1="100" y1="52" x2="120" y2="34" />' +
-        '<line x1="100" y1="70" x2="85" y2="56" />' +
-        '<line x1="100" y1="70" x2="115" y2="56" />' +
-        '<circle cx="100" cy="14" r="4.5" fill="url(#sfgold)" stroke="none" />' +
+        '<line x1="100" y1="94" x2="100" y2="10" />' +
+        '<line x1="100" y1="55" x2="78" y2="33" />' +
+        '<line x1="100" y1="55" x2="122" y2="33" />' +
+        '<line x1="100" y1="76" x2="84" y2="60" />' +
+        '<line x1="100" y1="76" x2="116" y2="60" />' +
         '</g>';
     }
-    return '<svg viewBox="0 0 200 200" role="img" aria-label="Снежинка для NFC-метки">' +
+    return '<svg viewBox="0 0 200 200" role="img" aria-label="Фигурная снежинка для NFC-метки">' +
       '<defs>' +
-        '<radialGradient id="sfbg" cx="35%" cy="28%" r="85%">' +
-          '<stop offset="0" stop-color="#28457f" />' +
-          '<stop offset="0.55" stop-color="#132356" />' +
-          '<stop offset="1" stop-color="#09122d" />' +
-        '</radialGradient>' +
-        '<linearGradient id="sfgold" x1="0" y1="0" x2="1" y2="1">' +
-          '<stop offset="0" stop-color="#fff4c7" />' +
-          '<stop offset="0.5" stop-color="#f2cf7a" />' +
-          '<stop offset="1" stop-color="#d4a43f" />' +
+        '<linearGradient id="f-blue" x1="0" y1="0" x2="1" y2="1">' +
+          '<stop offset="0" stop-color="#d8f0ff" />' +
+          '<stop offset="0.5" stop-color="#8ec8f3" />' +
+          '<stop offset="1" stop-color="#4a8ccc" />' +
         '</linearGradient>' +
       '</defs>' +
-      '<circle cx="100" cy="100" r="97.5" fill="url(#sfbg)" stroke="url(#sfgold)" stroke-width="2.5" />' +
-      '<g stroke="url(#sfgold)" stroke-width="6" stroke-linecap="round" fill="none">' + arms + '</g>' +
-      '<circle cx="100" cy="100" r="10" fill="url(#sfgold)" />' +
-      '<circle cx="100" cy="100" r="4.5" fill="#0b1535" />' +
+      '<g stroke="#e8c16d" stroke-width="18" stroke-linecap="round" fill="none">' + arms + '</g>' +
+      '<g stroke="url(#f-blue)" stroke-width="10" stroke-linecap="round" fill="none">' + arms + '</g>' +
+      '<circle cx="100" cy="100" r="30" fill="url(#f-blue)" stroke="#e8c16d" stroke-width="5" />' +
+      '<circle cx="100" cy="100" r="10" fill="#f4fbff" />' +
       '</svg>';
   }
 
   function snowflakeCard() {
     var el = document.createElement('div');
     el.className = 'qr-card snowflake-card';
-    el.innerHTML =
-      '<div class="num">снежинка</div>' +
-      '<div class="place">старт квеста</div>' +
-      '<div class="snowflake-box">' + snowflakeSvg() + '</div>' +
-      '<div class="hint">вырежи по кругу · NFC с обратной стороны</div>';
+    el.innerHTML = '<div class="snowflake-box">' + snowflakeSvg() + '</div>';
     return el;
   }
 
